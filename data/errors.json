@@ -1,19 +1,25 @@
 {
-  "generated_at": "2026-11-28T16:04:30.296Z",
+  "generated_at": "2026-11-29T00:20:55.881Z",
   "errors": [
     {
       "source_id": "salwator_grobonet",
       "source_name": "Kraków Salwator – Groby (Grobonet)",
       "url": "https://krakowsalwator.grobonet.com/grobonet/start.php",
       "blocked_since": "2026-10-19T22:50:50.823Z",
-      "blocked_days": 39,
-      "error": "HTTP 403 (prób: 1) — blokada anty-botowa źródła, trwa 39 dni; przekroczono próg 14 dni — źródło wymaga decyzji (przywrócenie dostępu albo enabled: false)"
+      "blocked_days": 40,
+      "error": "HTTP 403 (prób: 1) — blokada anty-botowa źródła, trwa 40 dni; przekroczono próg 14 dni — źródło wymaga decyzji (przywrócenie dostępu albo enabled: false)"
     },
     {
       "source_id": "zacisze_ogloszenia",
       "source_name": "Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia",
       "url": "https://www.kalinowski.malopolska.pl/2026/03/ogloszenia-parafialne/",
-      "error": "Brak rekordów w 26 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
+      "error": "Brak rekordów w 27 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
+    },
+    {
+      "source_id": "zacisze_intencje",
+      "source_name": "Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Intencje mszalne",
+      "url": "https://www.kalinowski.malopolska.pl/ogloszenia-parafialne-2/intencje/",
+      "error": "Brak rekordów w 3 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
     },
     {
       "source_id": "borek_ewidencja_grobow",
