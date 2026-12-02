@@ -15,8 +15,36 @@ const ipv4Lookup = (hostname, options, callback) => dns.lookup(hostname, { ...op
 const ipv4HttpAgent = new http.Agent({ keepAlive: true, lookup: ipv4Lookup });
 const ipv4HttpsAgent = new https.Agent({ keepAlive: true, lookup: ipv4Lookup });
 
+// Aplikacja zawsze przedstawia się jako bot. Do 2026-12 po odpowiedzi 403 ponawiała
+// żądanie przez curl z nagłówkami przeglądarki Chrome — to było podawanie się za
+// przeglądarkę po jawnej odmowie dostępu, sprzeczne z zasadą nieobchodzenia zabezpieczeń
+// (Analizy/analiza-done-with-errors-od-2026-10-30-grobonet-borek-zacisze.md, R5).
 const BOT_USER_AGENT = "nekrolog-refresh-bot/1.0 (+https://github.com/)";
-const BROWSER_USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+
+// Strony weryfikacji odwiedzającego, które serwer zwraca z kodem 200 zamiast treści
+// („One moment, please...” hostingu Klinów Zacisze, „Just a moment...” Cloudflare).
+// Bez rozpoznania parser widzi pustą stronę i raportuje „zmianę struktury strony”.
+// Znaczniki są celowo wąskie: sam skrypt /cdn-cgi/challenge-platform/ Cloudflare
+// wstrzykuje także do zwykłych stron, więc nie jest dowodem wyzwania.
+const CHALLENGE_TITLE = /<title>\s*(One moment, please\.\.\.|Just a moment\.\.\.|Attention Required! \| Cloudflare)\s*<\/title>/i;
+const CHALLENGE_MARKERS = [/window\._cf_chl_opt\b/, /\/\.well-known\/sgcaptcha\//i];
+
+export function looksLikeChallengePage(text) {
+  const head = String(text ?? "").slice(0, 20000);
+  if (!head) return false;
+  const title = head.match(CHALLENGE_TITLE);
+  if (title) return title[1];
+  return CHALLENGE_MARKERS.some((re) => re.test(head)) ? "weryfikacja anty-botowa" : false;
+}
+
+// Odpowiedź 2xx ze stroną weryfikacji to odmowa dostępu, nie treść: ok:false, status
+// zostaje prawdziwy (200), a znacznik challenge pozwala parserom oznaczyć blokadę.
+function markChallenge(result) {
+  if (!result?.ok) return result;
+  const kind = looksLikeChallengePage(result.text);
+  if (!kind) return result;
+  return { ...result, ok: false, challenge: true, error: `HTTP ${result.status} — strona weryfikacji anty-botowej („${kind}”)` };
+}
 
 // Statusy, przy których ponowienie ma sens: przejściowe błędy serwera i limity.
 // ZCK i PUK potrafią zwrócić 503 lub zerwać połączenie, a przy kolejnej próbie
@@ -91,7 +119,7 @@ function parseCurlOutput(out) {
   return { status, text };
 }
 
-function fetchViaCurl(url, timeoutMs, browserHeaders = false) {
+function fetchViaCurl(url, timeoutMs) {
   try {
     const seconds = Math.max(5, Math.ceil(timeoutMs / 1000));
     const out = execFileSync("curl", [
@@ -106,16 +134,6 @@ function fetchViaCurl(url, timeoutMs, browserHeaders = false) {
       "accept: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "--write-out",
       "\n__HTTP_STATUS__:%{http_code}",
-      ...(browserHeaders ? [
-        "--user-agent",
-        BROWSER_USER_AGENT,
-        "--header",
-        "accept-language: pl-PL,pl;q=0.9,en;q=0.8",
-        "--header",
-        `referer: ${new URL(url).origin}/`,
-        "--header",
-        "upgrade-insecure-requests: 1"
-      ] : []),
       url
     ], { encoding: "utf8" });
 
@@ -132,8 +150,9 @@ function fetchViaCurl(url, timeoutMs, browserHeaders = false) {
   }
 }
 
-// Pojedyncza próba: node-fetch, a przy 403 / statusie przejściowym awaryjnie curl
-// z nagłówkami przeglądarkowymi. Ponowienia obsługuje fetchText.
+// Pojedyncza próba: node-fetch, a przy statusie przejściowym (5xx, 429) awaryjnie curl —
+// inna implementacja HTTP/TLS, ten sam nagłówek bota. 403 jest odpowiedzią ostateczną:
+// serwer odmówił robotowi i nie ponawiamy go pod inną tożsamością. Ponowienia — fetchText.
 async function attemptOnce(url, timeoutMs, useIpv4Agent = false) {
   const ctrl = new AbortController();
   const t = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -143,9 +162,9 @@ async function attemptOnce(url, timeoutMs, useIpv4Agent = false) {
     const first = await runFetch(url, ctrl.signal, options);
     if (first.ok) return first;
 
-    if (first.status === 403 || isTransientStatus(first.status)) {
-      const browserAttempt = fetchViaCurl(url, timeoutMs, true);
-      if (browserAttempt.ok) return browserAttempt;
+    if (isTransientStatus(first.status)) {
+      const curlAttempt = fetchViaCurl(url, timeoutMs);
+      if (curlAttempt.ok) return curlAttempt;
       return first;
     }
 
@@ -167,11 +186,9 @@ async function attemptOnce(url, timeoutMs, useIpv4Agent = false) {
 
     const curlAttempt = fetchViaCurl(url, timeoutMs);
     if (curlAttempt.ok) return curlAttempt;
-    const browserAttempt = fetchViaCurl(url, timeoutMs, true);
-    if (browserAttempt.ok) return browserAttempt;
     return {
       ok: false,
-      status: browserAttempt.status || curlAttempt.status || 0,
+      status: curlAttempt.status || 0,
       text: "",
       error: `${stringifyError(error, "fetch")}; ${curlAttempt.error}`,
       networkError: error
@@ -190,9 +207,11 @@ export async function fetchText(url, timeoutMs = 20000) {
 
   for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
     // Kolejne podejścia wymuszają IPv4 — część hostów zrywa połączenie po IPv6.
-    last = await attemptOnce(url, timeoutMs, attempt > 0);
+    last = markChallenge(await attemptOnce(url, timeoutMs, attempt > 0));
     attempts = attempt + 1;
     if (last.ok) return { ...last, attempts };
+    // Strony weryfikacji nie ponawiamy — kolejne żądania tylko zaostrzają ochronę.
+    if (last.challenge) break;
 
     const worthRetrying = isTransientStatus(last.status)
       || last.status === 0
@@ -204,7 +223,7 @@ export async function fetchText(url, timeoutMs = 20000) {
   }
 
   const error = last?.error || `HTTP ${last?.status ?? 0}`;
-  return { ok: false, status: last?.status ?? 0, text: last?.text ?? "", error: `${error} (prób: ${attempts})`, attempts };
+  return { ok: false, status: last?.status ?? 0, text: last?.text ?? "", error: `${error} (prób: ${attempts})`, attempts, ...(last?.challenge ? { challenge: true } : {}) };
 }
 
 // ─────────────── Sesja HTTP: ciasteczka, POST, zapytania warunkowe ───────────────
@@ -251,7 +270,8 @@ export function createHttpSession({ timeoutMs = 20000, fetchImpl = fetch, retryD
         }
         const text = await res.text();
         const header = (name) => res.headers?.get?.(name) ?? null;
-        last = { ok: res.ok, status: res.status, text, header, error: res.ok ? null : `HTTP ${res.status}` };
+        last = markChallenge({ ok: res.ok, status: res.status, text, header, error: res.ok ? null : `HTTP ${res.status}` });
+        if (last.challenge) break;
         // 304 to odpowiedź na zapytanie warunkowe, a 4xx mówi coś konkretnego —
         // ponawiamy wyłącznie statusy przejściowe.
         if (res.ok || !isTransientStatus(res.status)) break;
@@ -269,4 +289,4 @@ export function createHttpSession({ timeoutMs = 20000, fetchImpl = fetch, retryD
   return { request, cookies: jar };
 }
 
-export { isRetryableNetworkError, isTransientStatus, isConnectionFailure, BOT_USER_AGENT, BROWSER_USER_AGENT };
+export { isRetryableNetworkError, isTransientStatus, isConnectionFailure, BOT_USER_AGENT };

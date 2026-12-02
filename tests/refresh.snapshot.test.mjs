@@ -247,7 +247,6 @@ test('Grobonet Salwator: blokada Cloudflare jest ostrzeżeniem tylko do progu to
   // Flaga musi przetrwać scalanie z konfiguracją, w której zapisano jeszcze false.
   const merged = mergeRequiredSources([{ id: 'salwator_grobonet', type: 'grobonet_groby', external_block_tolerated: false }]);
   const source = merged.find((s) => s.id === 'salwator_grobonet');
-  assert.equal(source.enabled, true);
   assert.equal(source.external_block_tolerated, true);
 
   const parsed = { rows: [], error: 'HTTP 403 (prób: 1)', diagnostics: { http_status: 403, parser_status: 'blocked' } };
@@ -257,6 +256,14 @@ test('Grobonet Salwator: blokada Cloudflare jest ostrzeżeniem tylko do progu to
   assert.equal(at('2026-11-02T12:00:00Z'), 'warning');
   // Po 14 dniach blokada wraca do rangi błędu i wymaga decyzji.
   assert.equal(at('2026-11-02T23:00:00Z'), 'error');
+});
+
+test('Grobonet Salwator wyłączony po przekroczeniu progu — blokada przetrwała Wszystkich Świętych', () => {
+  // 2026-12-02: 44 dni Cloudflare Managed Challenge na całej strefie grobonet.com.
+  // Zabezpieczeń nie obchodzimy; definicja i flaga tolerancji zostają na wypadek powrotu.
+  const byId = Object.fromEntries(REQUIRED_SOURCES.map((s) => [s.id, s]));
+  assert.equal(byId.salwator_grobonet.enabled, false);
+  assert.equal(byId.salwator_grobonet.external_block_tolerated, true);
 });
 
 test('kategoria intention ma znów dostawców — parafie zamiast zablokowanych Dębnik', () => {

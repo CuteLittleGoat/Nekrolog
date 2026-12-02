@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!-- Fragment strony https://zwycieska.eparafia.pl/znajdz-grob odtworzony na podstawie
+     weryfikacji wykonanej przez użytkownika w przeglądarce 2026-12-02 (zakaz Claude-User
+     w robots.txt eParafii — asystent strony nie pobierał). Instrukcja $.getJSON() jest
+     przepisana dosłownie; reszta strony to minimalny szkielet wyszukiwarki. -->
+<html lang="pl">
+<head><meta charset="utf-8"><title>Znajdź grób - Parafia MB Zwycięskiej</title></head>
+<body>
+  <form id="szukaj-grobu"><input id="nazwisko" name="nazwisko"><input id="imie" name="imie"><button type="submit">Szukaj</button></form>
+  <div id="wyniki"></div>
+  <script>
+    $(function() {
+      $.getJSON("https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt", function(data) {
+        $('#szukaj-grobu').on('submit', function(e) {
+          e.preventDefault();
+          var n = $('#nazwisko').val().toLowerCase(), im = $('#imie').val().toLowerCase(), out = [];
+          for (var i = 0; i < data.length; i++) {
+            if (data[i].Nazwisko.toLowerCase().indexOf(n) === 0 && data[i].Imie.toLowerCase().indexOf(im) === 0) out.push(data[i]);
+          }
+          $('#wyniki').text(out.length);
+        });
+      });
+    });
+  </script>
+</body>
+</html>

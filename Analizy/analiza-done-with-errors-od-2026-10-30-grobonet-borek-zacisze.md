@@ -3,6 +3,7 @@
 - **Data analizy:** 2026-12-02 (pomiary na żywo ok. 04:33–04:40 UTC)
 - **Temat:** Przyczyna statusu `done_with_errors`, który utrzymuje się od około miesiąca, weryfikacja hipotezy o blokadach związanych ze Świętem Zmarłych i ocena, czy da się to naprawić bez obchodzenia zabezpieczeń stron.
 - **Stan repozytorium:** gałąź `claude/quirky-euler-sq73fb`, commit `576fe73` („Refresh Nekrolog data”, przebieg z 2026-12-02 04:13 UTC).
+- **Aktualizacja 2026-12-02 (uzupełnienie i wdrożenie):** użytkownik zweryfikował w przeglądarce wyszukiwarkę grobów Borku (§9) i polecił wdrożyć R2 w obu wariantach, a pozostałe poprawki — zgodnie z rekomendacjami tej analizy. Wdrożono R1, R2, R3, R4 (wariant A) i R5 (§10). Zmiany w kodzie opisuje sekcja „Zmiany wykonane w kodzie” na końcu dokumentu. Treść §1–§8 opisuje stan z chwili analizy i nie była przepisywana; zdania, które straciły aktualność, mają odsyłacze.
 - **Powiązane analizy:** `analiza-done-with-errors-grobonet-salwator-cloudflare.md` (blokada Grobonetu, próg 14 dni, hipoteza o szczycie ruchu przed 1 listopada), `analiza-naprawa-zrodel-i-nowe-zrodla-kapelanka-rakowicki.md` (wdrożenie źródeł parafialnych i ewidencji Borku 2026-10-27, decyzja R8), `analiza-status-done-with-errors-cloudflare-debniki.md` (zasada nieobchodzenia zabezpieczeń).
 
 ---
@@ -95,7 +96,7 @@ Mechanizm statusu: `resolveJobOutcome` daje `done_with_errors`, gdy **choć jedn
 - W tych samych przebiegach `borek_ogloszenia` i `borek_intencje_pogrzebowe` (ten sam host) dostają 200 i zwracają rekordy (dziś odpowiednio 1 i 158). **Host działa i nie blokuje aplikacji** — 404 dotyczy wyłącznie pliku.
 - 404 to odpowiedź „nie ma takiego zasobu”, a nie odmowa dostępu (odmowa to 401/403 albo strona wyzwania).
 
-**Wniosek (wysokie prawdopodobieństwo, niezweryfikowane bezpośrednio — §3.3):** parafia wgrała nową wersję ewidencji cmentarza (typowa aktualizacja przed 1 listopada), a system eParafia zapisał ją pod nową nazwą (`pio_NNNN.txt` albo inny katalog `strona_…`). Strona „Znajdź grób” wskazuje już nowy plik, aplikacja ma zaszyty stary adres. **Związek ze Świętem Zmarłych jest więc prawdopodobny, ale to nie blokada, tylko aktualizacja danych.**
+**Wniosek (wysokie prawdopodobieństwo, niezweryfikowane bezpośrednio — §3.3; *potwierdzony przez użytkownika: nowy plik `pio_2507.txt`, §9*):** parafia wgrała nową wersję ewidencji cmentarza (typowa aktualizacja przed 1 listopada), a system eParafia zapisał ją pod nową nazwą (`pio_NNNN.txt` albo inny katalog `strona_…`). Strona „Znajdź grób” wskazuje już nowy plik, aplikacja ma zaszyty stary adres. **Związek ze Świętem Zmarłych jest więc prawdopodobny, ale to nie blokada, tylko aktualizacja danych.**
 
 **Wada w kodzie:** adres pliku jest zaszyty w definicji źródła (`REQUIRED_SOURCES` i `config/sources.json`), choć analiza z 2026-10-27 opisała go jako plik, który „pobiera wyszukiwarka «Znajdź grób»”. Strona wyszukiwarki (`url`/`list_url`) nie jest w ogóle odczytywana, więc każda ponowna publikacja pliku psuje źródło.
 
@@ -179,9 +180,10 @@ Kolejność według stosunku korzyści do kosztu. Po wdrożeniu R1, R2 i R4 (war
 
 ### R2. Ewidencja grobów Borku — adres pliku ze strony „Znajdź grób” *(priorytet 1)*
 
+- *(Wykonane przez użytkownika — §9; wdrożone — §10.)*
 - **Natychmiast (wymaga człowieka):** użytkownik otwiera w przeglądarce `https://zwycieska.eparafia.pl/znajdz-grob`, wyszukuje dowolne nazwisko i w narzędziach deweloperskich (F12 → Sieć/Network, filtr `txt` albo `_upload`) odczytuje nowy adres pliku. Wpisuje go jako `data_url` w `REQUIRED_SOURCES` i `config/sources.json` (oraz w sondzie). Asystent nie może tego zrobić sam — §3.3.
 - **Trwale:** gdy `data_url` zwraca 404, pobrać stronę `list_url` (`/znajdz-grob`), znaleźć w niej adres pliku (wzorzec `/_upload/[^"']+\.txt`, ewentualnie adres w skrypcie inicjującym wyszukiwarkę), zapisać go w stanie źródła i ponowić zapytanie — **bez** `If-Modified-Since`, bo to nowy plik. Zwykły przebieg nadal kończy się jednym zapytaniem warunkowym (304).
-- **Weryfikacja przed wdrożeniem trwałego wariantu:** struktury strony „Znajdź grób” nie da się sprawdzić z kontenera asystenta (zakaz `Claude-User`). Jeśli adres pliku nie występuje w HTML, tylko jest składany przez JavaScript, wariant trwały wymaga zrzutu strony dostarczonego przez użytkownika albo pozostaje przy wariancie ręcznym.
+- **Weryfikacja przed wdrożeniem trwałego wariantu** *(rozstrzygnięta — adres jest wprost w HTML, §9)*: struktury strony „Znajdź grób” nie da się sprawdzić z kontenera asystenta (zakaz `Claude-User`). Jeśli adres pliku nie występuje w HTML, tylko jest składany przez JavaScript, wariant trwały wymaga zrzutu strony dostarczonego przez użytkownika albo pozostaje przy wariancie ręcznym.
 - **Przy pierwszym odczycie nowego pliku** zachować listę `first_seen`. Klucz wpisu to kwatera + grób + imię i nazwisko + rok zgonu, więc przy przenumerowaniu grobów w nowej wersji ewidencji dotychczasowe wpisy „Gawin” pojawią się w sekcji grobów jako „nowe od dziś”. Na Discord nie trafią — alarm wywołują tylko trafienia fraz („Helena Gawin” i odmiany), a takiego wpisu w ewidencji Borku nie ma. Warto jednak jednorazowo przejrzeć pierwszy wynik albo przy zmianie pliku potraktować go jako nową listę bazową.
 
 ### R3. Rozpoznawanie stron wyzwań z kodem 200 jako blokady *(priorytet 2)*
@@ -240,3 +242,143 @@ Dwie z trzech usterek to sztywno zapisane adresy, które właściciel strony zmi
 4. R3 i R5 jako osobna, mniejsza zmiana (klasyfikacja blokad i porządek w `fetch.mjs`), z testami.
 5. Po wdrożeniu dopisać do tego pliku sekcję „Zmiany wykonane w kodzie” (`AGENTS.md` §4).
 6. Ewentualnie za ok. 1–2 miesiące: ręczne uruchomienie sondy, żeby sprawdzić Grobonet, Dębniki i MB Saletyńskiej (wszystkie za Cloudflare).
+
+---
+
+## 9. Uzupełnienie R2 — weryfikacja wyszukiwarki grobów przez użytkownika (2026-12-02)
+
+### 9.1. Pełny prompt użytkownika (uzupełnienie)
+
+```text
+Uzupełnienie analizy z 2026-12-02 — rekomendacja R2.
+Samodzielnie zweryfikowałem działanie wyszukiwarki grobów Borku Fałęckiego w przeglądarce Chrome.
+Potwierdzone informacje:
+
+* Wyszukiwarka działa prawidłowo.
+* Nowy plik ewidencji to `pio_2507.txt`.
+* Żądanie XHR zwraca HTTP 200.
+* Rozmiar transferu wynosi 162 kB.
+* Pełny adres nowego pliku:
+
+https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt
+
+* Adres pliku znajduje się bezpośrednio w kodzie źródłowym HTML strony https://zwycieska.eparafia.pl/znajdz-grob.
+* Plik jest pobierany za pomocą następującej instrukcji JavaScript:
+
+
+```
+$.getJSON("https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt", function(data) {
+```
+
+Dane są następnie filtrowane po stronie przeglądarki, m.in. z wykorzystaniem pól `data[i].Nazwisko` oraz `data[i].Imie`.
+Decyzja dotycząca R2:
+Można wdrożyć zarówno wariant natychmiastowy, jak i wariant trwały.
+W wariancie trwałym aplikacja powinna po otrzymaniu HTTP 404 pobierać stronę `list_url` i odczytywać aktualny adres ewidencji bezpośrednio z instrukcji `$.getJSON()` zapisanej w HTML. Nie ma potrzeby wykonywania JavaScript ani korzystania z automatyzacji przeglądarki.
+Należy zweryfikować adres i poprawność struktury nowego pliku przed zapisaniem go w stanie źródła. Pierwsze pobranie nowego pliku powinno odbywać się bez nagłówka `If-Modified-Since`.
+Zachowaj dotychczasowe zasady nieobchodzenia zabezpieczeń, istniejące dane historyczne oraz mechanizm `first_seen`.
+Uzupełnij wcześniejszą analizę o powyższe ustalenia i uwzględnij je przy przygotowywaniu implementacji R2.
+```
+
+Kolejna wiadomość użytkownika, wysłana w trakcie wdrożenia (pełna treść):
+
+```text
+Resztę poprawek zrób zgodnie z własną rekomendacją.
+```
+
+### 9.2. Co ustalenia zmieniają
+
+1. **Hipoteza z §4.2 potwierdzona.** Stary plik `pio_2480.txt` zastąpiono plikiem `pio_2507.txt` w tym samym katalogu (`strona_3955`). Serwer odpowiada 200, a wyszukiwarka działa. To aktualizacja danych, nie blokada.
+2. **Wariant trwały R2 jest wykonalny bez wykonywania JavaScriptu.** Adres pliku jest literałem w instrukcji `$.getJSON("…", function(data) {` w HTML strony `list_url`. Wystarczy wyrażenie regularne na tekście strony — tak samo czyta go przeglądarka przed uruchomieniem skryptu. Ryzyko z §7 („adres składany przez JavaScript”) nie występuje.
+3. **Struktura pliku do sprawdzenia:** wyszukiwarka filtruje po polach `Nazwisko` i `Imie` — to minimalny kontrakt pliku. Pozostałe pola (`IdGrobu`, `NrKwatery`, `NrGrobu`, `RokZgonu`) są opcjonalne dla walidacji, bo nie potwierdzono ich w nowym pliku. Ich brak da puste kwatery w opisie, a nie błąd.
+4. **Rozmiar transferu 162 kB** wobec ok. 1,2 MB starego pliku: najpewniej transfer skompresowany (gzip/brotli) — tekst JSON kompresuje się kilkukrotnie. Nie da się tego rozstrzygnąć z kontenera asystenta. Dlatego diagnostyka pierwszego przebiegu pokazuje `total_records` nowego pliku obok `previous_total_records` (10 366). Wyraźny spadek liczby wpisów to sygnał do ręcznego sprawdzenia, a nie automatyczny błąd — parafia mogła ewidencję legalnie zmienić.
+5. **Asystent nadal nie pobierał żadnej strony eParafii** (zakaz `Claude-User`, §3.3). Zrzut testowy strony „Znajdź grób” jest **odtworzony** na podstawie instrukcji przepisanej przez użytkownika i jest tak opisany w samym pliku zrzutu i w README.
+
+---
+
+## 10. Wdrożenie (2026-12-02)
+
+### 10.1. Zakres
+
+| Rek. | Stan | Zakres |
+|---|---|---|
+| R1 | wdrożone | Kliny Zacisze: adres `/2026/11/ogloszenia-parafialne/` w definicji i konfiguracji. Przy 404 nowy adres z menu strony błędu (najnowszy `/RRRR/MM/ogloszenia-parafialne/` tego samego hosta), zapisany w stanie źródła po udanym odczycie. W zwykłym przebiegu — jedno żądanie, jak dotąd. |
+| R2 | wdrożone (oba warianty) | Natychmiastowy: `data_url` → `pio_2507.txt` (definicja, konfiguracja, sonda). Trwały: przy 404 strona `list_url`, adres z `$.getJSON()`, weryfikacja adresu i struktury, pobranie bez `If-Modified-Since`, zapis adresu w stanie dopiero po sukcesie. `first_seen` i dane historyczne zachowane (§10.3). |
+| R3 | wdrożone | Rozpoznawanie stron weryfikacji z kodem 200 w `fetchText` i w sesji HTTP. Wynik: `parser_status: "blocked"`, `challenge: true`. Pierwsze wystąpienie — ostrzeżenie, seria — błąd. Bez ponowień i bez prób rozwiązania wyzwania. |
+| R4 | wdrożone — wariant A | Grobonet wyłączony (`enabled: false` w definicji i konfiguracji), flaga `external_block_tolerated` i definicja zachowane. Warianty B (prośba o dostęp) i C (ręczna kontrola) pozostają do decyzji użytkownika poza kodem. |
+| R5 | wdrożone | Usunięto podawanie się za przeglądarkę: brak `BROWSER_USER_AGENT`, 403 jest odpowiedzią ostateczną, awaryjne `curl` tylko przy statusach przejściowych i z nagłówkiem bota. Instrukcja odświeżania zrzutów w README używa nagłówka bota. |
+| R6 | zasada | Zastosowana w R1 i R2 (odnajdywanie adresu po 404). Przegląd pozostałych źródeł pod tym kątem — bez zmian w kodzie. |
+
+### 10.2. Zasady zachowane
+
+- **Żadne zabezpieczenie nie jest obchodzone.** Nowe żądania to: strona wyszukiwarki Borku (tylko po 404 pliku) i nowy adres Zacisze (tylko po 404). Oba adresy właściciel publikuje jawnie na swojej stronie, oba są dopuszczone przez `robots.txt` dla `User-agent: *`. Strona weryfikacji anty-botowej kończy odczyt.
+- **Stan źródła nie zmienia się przy błędzie.** Odnaleziony adres (`data_url`, `relocated_url`) trafia do `data/source_cache.json` wyłącznie z udanego odczytu — mechanizm `nextSourceCacheEntry` bez zmian.
+- **Ręczna konfiguracja wygrywa ze stanem.** Stan pamięta, z jakiego adresu konfiguracji odnalazł nowy (`configured_data_url`, `relocated_from`); po ręcznej zmianie adresu w konfiguracji zapisany stan jest ignorowany.
+
+### 10.3. Ciągłość danych ewidencji Borku
+
+Zapisany w produkcji stan (`data/source_cache.json`, plik `pio_2480.txt`, `Last-Modified: Mon, 26 Oct 2026 15:39:34 GMT`, 10 366 wpisów, 9 wpisów „Gawin” z listą bazową `first_seen`) nie ma pola `data_url`. Pierwszy przebieg po wdrożeniu:
+
+1. pyta o `pio_2507.txt` (adres z konfiguracji) **bez** `If-Modified-Since` — data dotyczyła starego pliku;
+2. sprawdza strukturę i zapisuje stan z `data_url`, `configured_data_url` i `Last-Modified` nowego pliku;
+3. zachowuje `first_seen`: wpisy obecne w starej i nowej wersji pliku (ten sam klucz: kwatera, grób, imię i nazwisko, rok zgonu) nie dostają daty „nowy wpis”. Wpisy nowe względem listy bazowej dostają datę pierwszego odczytu.
+
+Symulacja offline na produkcyjnym stanie i wycinku pliku (bez żądań sieciowych): jedno żądanie do `pio_2507.txt` bez warunku, 9 rekordów, 0 „nowych”, `first_seen` bez zmian.
+
+Jeżeli nowa wersja pliku przenumerowała groby, wpisy „Gawin” pojawią się w sekcji grobów jako „nowe od 2026-12-0x”. Nie wywołają alarmu Discord, bo nie pasują do fraz (§6 R2). Warto przejrzeć pierwszy przebieg.
+
+### 10.4. Testy i weryfikacja
+
+- `npm test`: **126/126** (przed zmianą 110). Nowe testy: 12 w `tests/refresh.parafie.test.mjs` (Kliny Zacisze, strona weryfikacji, ewidencja Borku), 3 w `tests/fetch.test.mjs`, 1 w `tests/refresh.snapshot.test.mjs` (zmieniono też 1 istniejący).
+- `fetchText` na lokalnym serwerze HTTP: `403` → jedno żądanie, bez ponowienia pod innym nagłówkiem; strona „One moment, please...” z kodem 200 → `ok: false`, `challenge: true`, jedno żądanie; zwykła strona → 200. Każde żądanie z nagłówkiem `nekrolog-refresh-bot/1.0`.
+- Parser Zacisze na prawdziwej stronie `/2026/11/ogloszenia-parafialne/` (pobranej w §3.2, bez nowych żądań): `ok`, 4 zmarłych (ogłoszenia z 29.11, 01.11, 11.10, 03.10).
+- Nie uruchamiano przebiegu odświeżania ani sondy i nie wysyłano żadnych nowych żądań sieciowych (§3.3 nadal obowiązuje). Działanie na żywo potwierdzi pierwszy przebieg produkcyjny.
+
+### 10.5. Następne kroki po wdrożeniu
+
+1. Po pierwszym przebiegu produkcyjnym sprawdzić w `data/job.json`: `status: "done"`; `borek_ewidencja_grobow` — `http_status: 200`, `total_records` porównać z `previous_total_records` (10 366); `zacisze_ogloszenia` — `parser_status: "ok"`; brak `salwator_grobonet` w diagnostyce.
+2. Przejrzeć sekcję grobów (czy wpisy „Gawin” z Borku nie są oznaczone jako nowe).
+3. Grobonet: decyzja o wariantach B i C (poza kodem).
+4. Jeśli pojawi się ostrzeżenie „strona weryfikacji anty-botowej zamiast treści” dla Klinów Zacisze — to oczekiwane; błąd dopiero przy serii.
+
+---
+
+## Zmiany wykonane w kodzie
+
+### `scripts/fetch.mjs`
+- Usunięto `BROWSER_USER_AGENT` i gałąź `fetchViaCurl(..., true)` z nagłówkami Chrome, `Accept-Language`, `Referer` i `Upgrade-Insecure-Requests`; usunięto ten eksport.
+- `attemptOnce`: odpowiedź 403 jest zwracana od razu. Awaryjne `curl` (z nagłówkiem bota) tylko przy statusie przejściowym i przy błędzie innym niż zerwanie połączenia.
+- Nowe: `looksLikeChallengePage(text)` (tytuły „One moment, please...”, „Just a moment...”, „Attention Required! | Cloudflare”, znaczniki `window._cf_chl_opt` i `/.well-known/sgcaptcha/`; celowo **bez** `/cdn-cgi/challenge-platform/`, który Cloudflare wstrzykuje do zwykłych stron) i `markChallenge(result)`. `fetchText` i `createHttpSession().request` zwracają dla takiej strony `ok: false`, prawdziwy status (200), `challenge: true`, komunikat „strona weryfikacji anty-botowej (…)” i nie ponawiają żądania.
+
+### `scripts/nekrolog_core.mjs`
+- Nowe `failureStatus(r)` i `failureDiagnostics(r)`: 403 **lub** `challenge` → `parser_status: "blocked"` (z `challenge: true` w diagnostyce), inaczej `http_error`. Zastąpiły 13 wystąpień `r.status===403?'blocked':'http_error'`.
+- Nowe `isIntermittentChallenge(parsed)`. `isTransientNetworkFailure` obejmuje teraz stronę weryfikacji: pierwsze wystąpienie — ostrzeżenie, od `NETWORK_FAIL_ALERT` kolejnych — błąd (licznik `fail_streak`). Komunikat w `classifySourceOutcome` mówi wprost „strona weryfikacji anty-botowej zamiast treści”.
+- `salwator_grobonet`: `enabled: false`, komentarz z datą i uzasadnieniem; `external_block_tolerated: true` bez zmian.
+- `zacisze_ogloszenia`: adres `/2026/11/ogloszenia-parafialne/`; profil w `PARISH_PROFILES` dostał `relocate: /^\/(\d{4})\/(\d{2})\/ogloszenia-parafialne\/?$/`.
+- Nowe `parishListUrl(source,state)` i `parishRelocationCandidate(html,source,profile,failedUrl)`. `fetchParishDocuments` przyjmuje `state`, przy 404 dla profilu z `relocate` szuka nowego adresu w menu strony błędu (ten sam host, najnowszy rok-miesiąc, inny niż niedostępny) i pobiera go. Przekazuje też znacznik `challenge`.
+- `parseParishSource`: stan łączy `first_seen` (bez zmian w działaniu) z `relocated_url`/`relocated_from`/`relocated_at`. Diagnostyka: `relocated`, `document_url`, `challenge`.
+- `borek_ewidencja_grobow`: `data_url` → `…/strona_3955/pio_2507.txt`, komentarz o zmianie pliku.
+- Blok ewidencji Borku przepisany:
+  - `parseEwidencjaGrobowJson`: odrzuca listę pustą i plik, w którym ponad 1% wpisów nie ma pól `Nazwisko` i `Imie`;
+  - nowe `EWIDENCJA_GETJSON`, `isAllowedEwidencjaUrl` (HTTPS, ten sam host co `list_url`, ścieżka `/clients/…/_upload/….txt`, bez parametrów), `ewidencjaDataUrlsFromPage`, `ewidencjaDataUrl`;
+  - `parseEparafiaEwidencjaGrobow`: `If-Modified-Since` tylko dla pliku, z którego pochodzą zapisane wpisy (`state.data_url`); przy 404 — strona `list_url`, dokładnie jeden poprawny adres z `$.getJSON()`, różny od niedostępnego, pobranie bez `If-Modified-Since`, walidacja struktury, potem stan z `data_url`, `configured_data_url`, `discovered_at`, `discovered_from`. `Last-Modified` nowego pliku nie dziedziczy daty starego. `first_seen` i reguła wpisów historycznych bez zmian. Diagnostyka: `data_url`, `data_url_discovered`, `previous_data_url`, `previous_total_records`.
+- Eksport nowych funkcji na potrzeby testów.
+
+### `config/sources.json`
+- `salwator_grobonet.enabled: false`; `zacisze_ogloszenia.url`/`list_url` → `/2026/11/…`; `borek_ewidencja_grobow.data_url` → `pio_2507.txt`. Zapisana konfiguracja wygrywa przy scalaniu, więc zmiana jest konieczna obok definicji.
+
+### `.github/workflows/debniki-probe.yml`
+- Sonda: adres pliku ewidencji Borku (`pio_2507.txt`) i ogłoszeń Klinów Zacisze (`/2026/11/…`).
+
+### `app.js`
+- Sekcja Log: diagnostyka pokazuje stronę weryfikacji, nowy adres z menu i nowy plik ewidencji. Nagłówek listy ostrzeżeń obejmuje też pojedyncze niepowodzenia odczytu.
+
+### Testy i zrzuty
+- `tests/fetch.test.mjs`: brak tożsamości przeglądarki w module (strażnik na treść pliku), rozpoznawanie stron weryfikacji (także brak fałszywego trafienia na `/cdn-cgi/challenge-platform/`), sesja bez ponowień przy stronie weryfikacji.
+- `tests/refresh.parafie.test.mjs`: przeniesienie wpisu Zacisze (odczyt z menu, stan, kolejny przebieg jednym żądaniem, pierwszeństwo konfiguracji, brak kandydata), wybór najnowszego wpisu tego samego hosta, strona weryfikacji (blokada, ostrzeżenie, błąd przy serii; 403 od razu błędem), ewidencja Borku (definicja i adres ze strony, odnalezienie po 404 bez `If-Modified-Since` z zachowaniem `first_seen`, kolejny przebieg z 304, nowy wpis z datą pierwszego odczytu, odrzucanie niedozwolonych adresów bez żądania, odrzucanie złej struktury bez zmiany stanu, ten sam lub kilka adresów, pierwszeństwo konfiguracji).
+- `tests/refresh.snapshot.test.mjs`: test Grobonetu nie wymaga już `enabled: true`; nowy test wyłączenia z zachowaniem flagi.
+- Nowe zrzuty: `tests/fixtures/zacisze_404_menu_2026-12-02.html` (przycięta prawdziwa strona 404: tytuł i linki menu), `tests/fixtures/borek_znajdz_grob_fragment_2026-12-02.html` (fragment **odtworzony** z instrukcji podanej przez użytkownika, opisany w komentarzu).
+
+### Dokumentacja
+- `README.md`: opis `scripts/fetch.mjs` (bez nagłówków przeglądarki, strony weryfikacji), tabela źródeł i akapit o Grobonecie (wyłączony), akapit o ewidencji Borku (adres z `$.getJSON()`, walidacja, `first_seen`), akapit o awaryjnym `curl`, pola diagnostyki, sekcja „Błąd a ostrzeżenie” (flaga tolerancji, strona weryfikacji, wyjątki od 404), źródła wykluczone, opis nowych zrzutów i nagłówek bota w instrukcji odświeżania zrzutów.
+- `Instrukcja_odczytu_zrodel_Nekrolog.md`: stan `salwator_grobonet` (wyłączone), wiersze `zacisze_ogloszenia` i `borek_ewidencja_grobow`.
+

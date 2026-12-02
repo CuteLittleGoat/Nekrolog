@@ -4,7 +4,9 @@
 // koszt ścieżki błędu zagrażał limitowi timeout-minutes: 20 całego workflow.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { isConnectionFailure, isRetryableNetworkError, isTransientStatus, createHttpSession, BOT_USER_AGENT } from '../scripts/fetch.mjs';
+import fs from 'node:fs/promises';
+import * as fetchModule from '../scripts/fetch.mjs';
+import { isConnectionFailure, isRetryableNetworkError, isTransientStatus, createHttpSession, BOT_USER_AGENT, looksLikeChallengePage } from '../scripts/fetch.mjs';
 
 test('własny limit czasu jest awarią połączenia', () => {
   const abort = new Error('The operation was aborted.');
@@ -94,4 +96,40 @@ test('sesja: zerwane połączenie daje status 0 i licznik prób', async () => {
   assert.equal(r.status, 0);
   assert.equal(r.attempts, 2);
   assert.match(r.error, /ECONNRESET.*\(prób: 2\)/);
+});
+
+// ── Bez podawania się za przeglądarkę i bez obchodzenia stron weryfikacji ──
+
+test('aplikacja nie ma tożsamości przeglądarki — 403 nie jest ponawiany pod innym nagłówkiem', async () => {
+  // Do 2026-12 fetchText po 403 ponawiał żądanie curl z nagłówkami Chrome (analiza z 2026-12-02, R5).
+  assert.equal('BROWSER_USER_AGENT' in fetchModule, false);
+  const code = await fs.readFile(new URL('../scripts/fetch.mjs', import.meta.url), 'utf8');
+  assert.doesNotMatch(code, /Mozilla\/5\.0|Chrome\/\d|upgrade-insecure-requests|referer:/i);
+  assert.match(BOT_USER_AGENT, /^nekrolog-refresh-bot\//);
+});
+
+test('strony weryfikacji z kodem 200 są rozpoznawane, zwykłe strony — nie', () => {
+  const hosting = '<!DOCTYPE html><html lang="en"><head><script>(function(){setTimeout(function(){window.location.reload();},5000);}())</script><title>One moment, please...</title></head><body><div id="text">Loading</div></body></html>';
+  const cloudflare = '<html><head><title>Just a moment...</title></head><body><script>window._cf_chl_opt={cType: \'managed\'};</script></body></html>';
+  assert.equal(looksLikeChallengePage(hosting), 'One moment, please...');
+  assert.equal(looksLikeChallengePage(cloudflare), 'Just a moment...');
+  assert.equal(looksLikeChallengePage('<html><head><title>x</title></head><body><script>window._cf_chl_opt={}</script></body></html>'), 'weryfikacja anty-botowa');
+  // Cloudflare wstrzykuje skrypt challenge-platform także do zwykłych stron — to nie jest wyzwanie.
+  assert.equal(looksLikeChallengePage('<html><head><title>OGŁOSZENIA PARAFIALNE</title><script src="/cdn-cgi/challenge-platform/scripts/jsd/main.js"></script></head><body>Kraków 29.11.2026</body></html>'), false);
+  assert.equal(looksLikeChallengePage('[{"Nazwisko":"Gawin","Imie":"Jan"}]'), false);
+  assert.equal(looksLikeChallengePage(''), false);
+});
+
+test('sesja: strona weryfikacji to nieudany odczyt ze znacznikiem challenge, bez ponowień', async () => {
+  let n = 0;
+  const session = createHttpSession({
+    fetchImpl: async () => { n += 1; return fakeResponse({ status: 200, text: '<html><head><title>One moment, please...</title></head></html>' }); },
+    retryDelaysMs: [0, 0]
+  });
+  const r = await session.request('https://example.test/');
+  assert.equal(r.ok, false);
+  assert.equal(r.status, 200);
+  assert.equal(r.challenge, true);
+  assert.match(r.error, /strona weryfikacji anty-botowej \(„One moment, please\.\.\.”\) \(prób: 1\)/);
+  assert.equal(n, 1);
 });

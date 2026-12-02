@@ -112,10 +112,10 @@ jobs:
           # Bieżące ogłoszenia Borku mają co tydzień nowy adres — parser zaczyna od strony głównej.
           probe "MB Zwycięskiej (Borek) – strona główna (ogłoszenia)" "https://zwycieska.eparafia.pl/" "R4"
           probe "MB Zwycięskiej (Borek) – intencje pogrzebowe" "https://zwycieska.eparafia.pl/intencje-pogrzebowe(3)/intencje-pogrzebowe-2026" "R5"
-          probe "MB Zwycięskiej (Borek) – ewidencja grobów" "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2480.txt" "R6"
+          probe "MB Zwycięskiej (Borek) – ewidencja grobów" "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt" "R6"
           probe "Kliny Borkowskie – ogłoszenia i intencje" "https://kliny.katolicki.eu/index.php/aktualnosci/ogloszenia-i-intencje.html" "R4"
           probe "Dąbie – Odeszli do Pana" "https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana" "R4"
-          probe "Kliny Zacisze – ogłoszenia" "https://www.kalinowski.malopolska.pl/2026/03/ogloszenia-parafialne/" "R4"
+          probe "Kliny Zacisze – ogłoszenia" "https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/" "R4"
           # Wykluczone 2026-10-27: runner dostał Cloudflare Managed Challenge. Zostaje w sondzie,
           # żeby dało się sprawdzić, czy blokada ustąpiła — źródła nie włączamy bez tego.
           probe "MB Saletyńskiej – intencje (wykluczone)" "https://krakow.saletyni.pl/intencje/" "R5, wykluczone"

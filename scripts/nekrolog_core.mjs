@@ -29,9 +29,12 @@ const REQUIRED_SOURCES = [
   // Od 2026-10-19 cała strefa grobonet.com (także robots.txt i strona dostawcy) stoi za
   // Cloudflare Managed Challenge — HTTP 403 z każdego toru sieciowego. Blokada dotyczy
   // wszystkich klientów dostawcy, nie tego projektu, i może być przejściowa (szczyt ruchu
-  // przed 1 listopada), więc jest tolerowana przez BLOCK_TOLERANCE_DAYS, a potem wraca
-  // do rangi błędu i wymaga decyzji: przywrócenie dostępu albo enabled: false.
-  { id:"salwator_grobonet", name:"Kraków Salwator – Groby (Grobonet)", type:"grobonet_groby", url:"https://krakowsalwator.grobonet.com/grobonet/start.php", enabled:true, distance_km:5.5, list_url:"https://krakowsalwator.grobonet.com/grobonet/start.php", base_url:"https://krakowsalwator.grobonet.com/grobonet/", search_terms:["Gawin","Dereń"], max_detail_pages:50, external_block_tolerated:true, ...DEFAULT_FLAGS },
+  // przed 1 listopada), więc była tolerowana przez BLOCK_TOLERANCE_DAYS.
+  // Wyłączone 2026-12-02: blokada przetrwała okres Wszystkich Świętych (44 dni, nadal
+  // Managed Challenge na całej strefie) — to stała polityka dostawcy, a zabezpieczeń nie
+  // obchodzimy. Flaga tolerancji i definicja zostają: powrót to zmiana jednego pola
+  // (tu i w config/sources.json — zapisana konfiguracja wygrywa przy scalaniu).
+  { id:"salwator_grobonet", name:"Kraków Salwator – Groby (Grobonet)", type:"grobonet_groby", url:"https://krakowsalwator.grobonet.com/grobonet/start.php", enabled:false, distance_km:5.5, list_url:"https://krakowsalwator.grobonet.com/grobonet/start.php", base_url:"https://krakowsalwator.grobonet.com/grobonet/", search_terms:["Gawin","Dereń"], max_detail_pages:50, external_block_tolerated:true, ...DEFAULT_FLAGS },
   // Wyłączone: w całej zapisanej historii przebiegów źródło nie zwróciło ani jednego
   // rekordu (last_nonempty_run: null), także wtedy, gdy odpowiadało kodem 200 —
   // parser znajduje linki, ale żaden nie przechodzi walidacji. Zakres tematyczny
@@ -62,7 +65,9 @@ const REQUIRED_SOURCES = [
   { id:"borek_ogloszenia", name:"Parafia MB Zwycięskiej (Borek Fałęcki) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://zwycieska.eparafia.pl/", enabled:true, distance_km:4.6, list_url:"https://zwycieska.eparafia.pl/", ...DEFAULT_FLAGS },
   { id:"kliny_borkowskie_ogloszenia", name:"Parafia św. Jadwigi Królowej (Kliny Borkowskie) – Ogłoszenia i intencje", type:"parafia_ogloszenia", url:"https://kliny.katolicki.eu/index.php/aktualnosci/ogloszenia-i-intencje.html", enabled:true, distance_km:4.6, list_url:"https://kliny.katolicki.eu/index.php/aktualnosci/ogloszenia-i-intencje.html", ...DEFAULT_FLAGS },
   { id:"dabie_odeszli", name:"Parafia św. Stanisława BM (Dąbie) – Odeszli do Pana", type:"parafia_ogloszenia", url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", enabled:true, distance_km:4.8, list_url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", ...DEFAULT_FLAGS },
-  { id:"zacisze_ogloszenia", name:"Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://www.kalinowski.malopolska.pl/2026/03/ogloszenia-parafialne/", enabled:true, distance_km:4.8, list_url:"https://www.kalinowski.malopolska.pl/2026/03/ogloszenia-parafialne/", ...DEFAULT_FLAGS },
+  // Wpis z ogłoszeniami bywa zakładany od nowa (2026-11-15: /2026/03/… → /2026/11/…);
+  // przy 404 parser odczytuje nowy adres z menu strony (PARISH_PROFILES.relocate).
+  { id:"zacisze_ogloszenia", name:"Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", enabled:true, distance_km:4.8, list_url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", ...DEFAULT_FLAGS },
   // Intencje mszalne za zmarłych — kategoria „potrzeby”. MB Saletyńskiej (1,4 km) nie ma
   // na liście: runnery GitHub Actions dostają tam Cloudflare Managed Challenge (sonda 2026-10-27).
   { id:"podwawelskie_intencje", name:"Parafia MB Fatimskiej (Os. Podwawelskie) – Intencje tygodnia", type:"parafia_intencje", url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", enabled:true, distance_km:0.4, list_url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", ...DEFAULT_FLAGS },
@@ -75,8 +80,10 @@ const REQUIRED_SOURCES = [
   // wzmiankę o zgonie i intencje. Podstrona roku jest wybierana ze strony listy.
   { id:"borek_intencje_pogrzebowe", name:"Parafia MB Zwycięskiej (Borek Fałęcki) – Intencje pogrzebowe", type:"eparafia_intencje_pogrzebowe", url:"https://zwycieska.eparafia.pl/intencje-pogrzebowe(3)", enabled:true, distance_km:4.6, list_url:"https://zwycieska.eparafia.pl/intencje-pogrzebowe(3)", ...DEFAULT_FLAGS },
   // Publiczny plik ewidencji grobów cmentarza parafialnego w Borku Fałęckim (ten sam, który
-  // pobiera wyszukiwarka „Znajdź grób”). search_terms aktualizuj razem z Frazy.json.
-  { id:"borek_ewidencja_grobow", name:"Cmentarz Borek Fałęcki – Ewidencja grobów", type:"eparafia_ewidencja_grobow", url:"https://zwycieska.eparafia.pl/znajdz-grob", enabled:true, distance_km:3.2, list_url:"https://zwycieska.eparafia.pl/znajdz-grob", data_url:"https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2480.txt", search_terms:["Gawin","Dereń"], ...DEFAULT_FLAGS }
+  // pobiera wyszukiwarka „Znajdź grób”). Przy aktualizacji ewidencji plik dostaje nową nazwę —
+  // od 2026-10-30 pio_2507.txt (wcześniej pio_2480.txt); przy 404 parser czyta aktualny adres
+  // ze strony list_url. search_terms aktualizuj razem z Frazy.json.
+  { id:"borek_ewidencja_grobow", name:"Cmentarz Borek Fałęcki – Ewidencja grobów", type:"eparafia_ewidencja_grobow", url:"https://zwycieska.eparafia.pl/znajdz-grob", enabled:true, distance_km:3.2, list_url:"https://zwycieska.eparafia.pl/znajdz-grob", data_url:"https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt", search_terms:["Gawin","Dereń"], ...DEFAULT_FLAGS }
 ];
 
 // TECH_NOISE = ślady kodu i znaczników, które nigdy nie należą do treści nekrologu.
@@ -91,6 +98,11 @@ const UNSAFE_URL_SCHEME = /^(javascript|data|vbscript|file):/i;
 const BLOCK_TAGS = 'p,div,li,td,tr,h1,h2,h3,h4,h5,h6,section,article,blockquote,dt,dd,pre';
 
 const clean = (s)=>String(s??"").replace(/\s+/g," ").trim();
+// Status parsera dla nieudanego odczytu: 403 i strona weryfikacji anty-botowej z kodem 200
+// (fetch.mjs → challenge) to blokada, pozostałe kody — błąd HTTP.
+const failureStatus=(r)=>(r?.status===403||r?.challenge===true)?'blocked':'http_error';
+// Diagnostyka nieudanego odczytu; znacznik challenge odróżnia stronę weryfikacji od 403.
+const failureDiagnostics=(r)=>({http_status:r?.status??0,parser_status:failureStatus(r),...(r?.challenge?{challenge:true}:{})});
 const isSafeUrl=(u)=>!!u&&!UNSAFE_URL_SCHEME.test(String(u).trim());
 const absoluteUrl=(href,base)=>{try{const u=new URL(href,base).toString(); return isSafeUrl(u)?u:null;}catch{return isSafeUrl(href)?(href||base):null;}};
 const nowISO=()=>new Date().toISOString();
@@ -219,7 +231,7 @@ async function parseByListAndDetails(source,forceFuneral,listParser,detailParser
   const r=await fetcher(source.list_url||source.url);
   const extra=extraCandidates?await extraCandidates(source,fetcher):null;
   const extraLinks=extra?.links||[];
-  if(!r.ok&&!extraLinks.length) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok&&!extraLinks.length) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const links=uniq([...(r.ok?listParser(r.text,source):[]),...extraLinks],x=>x.url).slice(0,source.max_detail_pages||50);
   const via=extra?{feed_links:extraLinks.length,...(extra.error?{feed_error:extra.error}:{}),...(!r.ok?{list_error:r.error||`HTTP ${r.status}`}:{})}:{};
   if(!links.length) return {rows:[],error:`${source.name}: nie znaleziono linków szczegółów`,diagnostics:{http_status:r.status,...via,candidate_links:0,accepted_rows:0,parser_status:'parser_broken'}};
@@ -380,7 +392,7 @@ function zckApiHeaders(token,referer){
 async function parseZckFunerals(source,{session=createHttpSession(),gapMs=ZCK_REQUEST_GAP_MS,budgetMs=ZCK_API_BUDGET_MS}={}){
   const pageUrl=source.list_url||source.url;
   const r=await session.request(pageUrl);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const rows=[...parseZckFuneralsHtml(r.text,source)];
   const confirmations=[zckConfirmsNoFunerals(r.text)];
   const daysAhead=Math.max(0,Number(source.days_ahead??0));
@@ -528,7 +540,7 @@ function zckLocatorRows(source,results,{baselineKeys=ZCK_BASELINE_KEYS,watched=Z
 async function parseZckLokalizator(source,{session=createHttpSession(),gapMs=ZCK_REQUEST_GAP_MS,budgetMs=ZCK_API_BUDGET_MS,queries=ZCK_LOCATOR_QUERIES,watched=ZCK_WATCHED_GRAVES,referenceIso=todayIso()}={}){
   const pageUrl=source.list_url||source.url;
   const r=await session.request(pageUrl);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const token=zckCsrfToken(r.text);
   const graveyards=parseZckGraveyards(r.text);
   if(!token||!graveyards.length) return {rows:[],error:`${source.name}: ${token?'brak listy cmentarzy':'brak tokenu CSRF'} na stronie lokalizatora`,diagnostics:{http_status:r.status,parser_status:'parser_broken'}};
@@ -637,7 +649,7 @@ async function enrichPukFromDetails(source,rows,{state=null,fetcher=fetchText,re
 }
 async function parsePukPozegnalismy(source,{state=null,fetcher=fetchText,referenceIso=todayIso(),gapMs=ZCK_REQUEST_GAP_MS}={}){
   const r=await fetcher(source.list_url||source.url);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const rows=parsePukPozegnalismyHtml(r.text,source);
   const {details,fetched}=await enrichPukFromDetails(source,rows,{state,fetcher,referenceIso,gapMs});
   return {rows,state:{details},error:null,diagnostics:{http_status:r.status,detail_pages:fetched,accepted_rows:rows.length,parser_status:rows.length?'ok':'empty'}};
@@ -733,7 +745,7 @@ async function parseGrobonetGroby(source){
   for(const term of terms){
     const r=await fetchText(grobonetSearchUrl(source,term));
     lastStatus=r.status;
-    if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+    if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
     rows.push(...parseGrobonetGrobyHtml(r.text,source,term).slice(0,source.max_detail_pages||50));
   }
   const deduped=uniq(rows,r=>`${r.name}|${r.date_death||''}|${r.url}`);
@@ -765,7 +777,7 @@ function parsePodwawelskieRowsFromListHtml(text, source, pageUrl){
 }
 async function parsePodwawelskieNekrologi(source){
   const r=await fetchText(source.list_url||source.url);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`, diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`, diagnostics:failureDiagnostics(r)};
   const pages=uniq([source.list_url||source.url,...parsePodwawelskieNekrologiHtml(r.text,source).map(l=>l.url)],u=>u).slice(0,source.max_detail_pages||50);
   const rows=[];
   for(const pageUrl of pages){
@@ -807,7 +819,7 @@ function parseDebnikiSdbDetailHtml(text,source,detailUrl){
 }
 async function parseDebnikiSdbPogrzeby(source){
   const r=await fetchText(source.list_url||source.url);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const links=parseDebnikiSdbPogrzebyHtml(r.text,source).slice(0,source.max_detail_pages||30);
   if(!links.length) return {rows:[],error:'Dębniki SDB: nie znaleziono linków szczegółów',diagnostics:{http_status:r.status,candidate_links:0,accepted_rows:0,parser_status:'parser_broken'}};
   const {rows,visited,truncated}=await fetchDetailRows(source,links,(text,url)=>parseDebnikiSdbDetailHtml(text,source,url));
@@ -869,7 +881,7 @@ function parseDebnikiIntencjeHtml(text,source,referenceIso=todayIso()){
 }
 async function parseDebnikiIntencje(source){
   const r=await fetchText(source.list_url||source.url);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const rows=parseDebnikiIntencjeHtml(r.text,source);
   return {rows,error:null,diagnostics:{http_status:r.status,accepted_rows:rows.length,parser_status:rows.length?'ok':'empty'}};
 }
@@ -900,7 +912,7 @@ function parseSwJadwigaPogrzeboweHtml(text,source){
 }
 async function parseSwJadwigaPogrzebowe(source){
   const r=await fetchText(source.list_url||source.url);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const rows=parseSwJadwigaPogrzeboweHtml(r.text,source);
   return {rows,error:null,diagnostics:{http_status:r.status,accepted_rows:rows.length,parser_status:rows.length?'ok':'empty'}};
 }
@@ -1075,7 +1087,9 @@ const PARISH_PROFILES={
   borek_ogloszenia:{fetch:'latest_link',link:/\/ogloszenia-[a-z0-9-]*\d{1,2}-\d{1,2}-\d{4}$/i,pages:2,deaths:true,dates:'document',docDate:/^Ogłoszenia\s*[-–]\s*.*?(\d{1,2}\.\d{1,2}\.\d{4})/i},
   kliny_borkowskie_ogloszenia:{fetch:'latest_link',link:/\/ogloszenia-i-intencje\/[^/?#]+\.html$/i,pages:1,deaths:true,intentions:true,dates:'document',docDate:/^Intencje mszalne\s+od\s+(.+)$/i},
   dabie_odeszli:{fetch:'page',deaths:true,dates:'first_seen',stopAt:/^ROK\s+\d{4}\b/i},
-  zacisze_ogloszenia:{fetch:'page',deaths:true,dates:'headings',heading:/^Kraków\s+(\d{1,4}[./]\d{1,2}[./]\d{1,4})\s*$/},
+  // relocate: parafia co jakiś czas zakłada wpis z ogłoszeniami od nowa (permalink z miesiącem,
+  // 2026-11-15: /2026/03/… → /2026/11/…). Przy 404 nowy adres bierzemy z menu strony błędu.
+  zacisze_ogloszenia:{fetch:'page',deaths:true,dates:'headings',heading:/^Kraków\s+(\d{1,4}[./]\d{1,2}[./]\d{1,4})\s*$/,relocate:/^\/(\d{4})\/(\d{2})\/ogloszenia-parafialne\/?$/},
   podwawelskie_intencje:{fetch:'page',intentions:true},
   kinga_intencje:{fetch:'page',intentions:true},
   plaszow_intencje:{fetch:'page',intentions:true},
@@ -1094,19 +1108,48 @@ function parishLatestLinks(html,source,profile){
   if(dated.every(x=>x.d)) dated.sort((a,b)=>b.d.localeCompare(a.d));
   return dated.map(x=>x.u).slice(0,profile.pages||1);
 }
-async function fetchParishDocuments(source,profile,fetcher){
-  const listUrl=source.list_url||source.url;
+// Adres dokumentu po przeniesieniu: obowiązuje, dopóki konfiguracja wskazuje adres, z którego
+// go odnaleziono. Ręczna zmiana list_url w konfiguracji wygrywa ze stanem.
+function parishListUrl(source,state){
+  const configured=source.list_url||source.url;
+  return state?.relocated_url&&state.relocated_from===configured?state.relocated_url:configured;
+}
+// Strona 404 (WordPress) ma pełne menu serwisu. Szukamy w nim linku tego samego hosta, którego
+// ścieżka pasuje do profile.relocate (grupy: rok, miesiąc), i bierzemy najnowszy. Bez dodatkowego
+// żądania — w zwykłym przebiegu do hosta z wyzwaniem anty-botowym nie idzie nic więcej.
+function parishRelocationCandidate(html,source,profile,failedUrl){
+  let host;
+  try{ host=new URL(source.list_url||source.url).hostname; }catch{ return null; }
+  const $=cheerio.load(html||'');
+  const found=uniq($('a[href]').map((_,a)=>absoluteUrl($(a).attr('href'),failedUrl)).get().filter(Boolean).map(u=>{
+    let parsed; try{ parsed=new URL(u); }catch{ return null; }
+    if(parsed.hostname!==host||!/^https?:$/.test(parsed.protocol)) return null;
+    const m=parsed.pathname.match(profile.relocate);
+    return m?{u:`${parsed.origin}${parsed.pathname}`,key:`${m[1]}-${m[2]}`}:null;
+  }).filter(x=>x&&x.u!==failedUrl),x=>x.u);
+  found.sort((a,b)=>b.key.localeCompare(a.key));
+  return found[0]?.u||null;
+}
+async function fetchParishDocuments(source,profile,fetcher,state=null){
+  const listUrl=parishListUrl(source,state);
   if(profile.fetch==='feed'){
     const r=await fetcher(source.feed_url);
-    if(!r.ok) return {docs:[],status:r.status,error:r.error||`HTTP ${r.status}`};
+    if(!r.ok) return {docs:[],status:r.status,challenge:r.challenge===true,error:r.error||`HTTP ${r.status}`};
     const items=parseRssItems(r.text).slice(0,profile.items||3);
     const pub=(s)=>{const t=Date.parse(s||''); return Number.isFinite(t)?new Date(t).toISOString().slice(0,10):null;};
     const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return {docs:items.map(i=>({url:i.link||listUrl,html:`<html><body><h1>${esc(i.title)}</h1>${i.html}</body></html>`,date:parseLooseDate(i.title)||pub(i.pubDate)})),status:r.status,error:null};
   }
   const r=await fetcher(listUrl);
-  if(!r.ok) return {docs:[],status:r.status,error:r.error||`HTTP ${r.status}`};
-  if(profile.fetch!=='latest_link') return {docs:[{url:listUrl,html:r.text,date:null}],status:r.status,error:null};
+  if(!r.ok&&r.status===404&&profile.relocate){
+    const next=parishRelocationCandidate(r.text,source,profile,listUrl);
+    if(!next) return {docs:[],status:r.status,error:`${r.error||`HTTP ${r.status}`} — w menu strony nie znaleziono nowego adresu ogłoszeń`};
+    const n=await fetcher(next);
+    if(!n.ok) return {docs:[],status:n.status,challenge:n.challenge===true,error:`${n.error||`HTTP ${n.status}`} (nowy adres z menu: ${next})`};
+    return {docs:[{url:next,html:n.text,date:null}],status:n.status,error:null,relocated:next,listUrl:next};
+  }
+  if(!r.ok) return {docs:[],status:r.status,challenge:r.challenge===true,error:r.error||`HTTP ${r.status}`};
+  if(profile.fetch!=='latest_link') return {docs:[{url:listUrl,html:r.text,date:null}],status:r.status,error:null,listUrl};
   const links=parishLatestLinks(r.text,source,profile);
   if(!links.length) return {docs:[],status:r.status,error:`${source.name}: nie znaleziono linku do bieżącego ogłoszenia`,parserBroken:true};
   const docs=[];
@@ -1195,8 +1238,8 @@ function parishRowsFromDocument(doc,source,profile,referenceIso){
 async function parseParishSource(source,{fetcher=fetchText,state=null,referenceIso=todayIso()}={}){
   const profile=PARISH_PROFILES[source.id];
   if(!profile) return {rows:[],error:`${source.name}: brak profilu parafii dla source_id=${source.id}`,diagnostics:{parser_status:'parser_broken'}};
-  const fetched=await fetchParishDocuments(source,profile,fetcher);
-  if(fetched.error) return {rows:[],error:fetched.error,diagnostics:{http_status:fetched.status,parser_status:fetched.parserBroken?'parser_broken':fetched.status===403?'blocked':'http_error'}};
+  const fetched=await fetchParishDocuments(source,profile,fetcher,state);
+  if(fetched.error) return {rows:[],error:fetched.error,diagnostics:{http_status:fetched.status,parser_status:fetched.parserBroken?'parser_broken':failureStatus(fetched),...(fetched.challenge?{challenge:true}:{})}};
   let deaths=[],intentions=[],structure=0;
   for(const doc of fetched.docs){
     const part=parishRowsFromDocument(doc,source,profile,referenceIso);
@@ -1207,12 +1250,17 @@ async function parseParishSource(source,{fetcher=fetchText,state=null,referenceI
   const result={rows:[...deaths,...intentions]};
   // Pusta lista przy liście bez dat to raczej chwilowo okrojona strona niż wyczyszczony
   // spis zmarłych — stan zostaje, inaczej kolejny przebieg uznałby całą listę za nową.
-  if(profile.dates==='first_seen') result.state=deaths.length?{first_seen:applyFirstSeen(deaths,state,r=>personKey(r.name),referenceIso)}:(state??undefined);
+  let nextState=state??undefined;
+  if(profile.dates==='first_seen'&&deaths.length) nextState={...(state||{}),first_seen:applyFirstSeen(deaths,state,r=>personKey(r.name),referenceIso)};
+  // Nowy adres po przeniesieniu zapisujemy dopiero po udanym odczycie — kolejne przebiegi idą
+  // od razu pod niego. Stan nie zmienia się przy błędzie (nextSourceCacheEntry).
+  if(fetched.relocated) nextState={...(nextState||{}),relocated_url:fetched.relocated,relocated_from:source.list_url||source.url,relocated_at:referenceIso};
+  if(nextState!==undefined) result.state=nextState;
   // Tydzień bez zmarłych w ogłoszeniach to częsty, poprawny stan. Pusty wynik przy
   // rozpoznanej strukturze (data ogłoszenia, nagłówki dni) jest potwierdzonym brakiem
   // danych; bez struktury — podejrzeniem zmiany strony, które eskaluje po progu.
   const status=result.rows.length?'ok':(structure>0?'empty_confirmed':'empty');
-  return {...result,error:null,diagnostics:{http_status:fetched.status,documents:fetched.docs.length,deaths:deaths.length,intentions:intentions.length,accepted_rows:result.rows.length,parser_status:status}};
+  return {...result,error:null,diagnostics:{http_status:fetched.status,...(fetched.listUrl&&fetched.listUrl!==(source.list_url||source.url)?{document_url:fetched.listUrl}:{}),...(fetched.relocated?{relocated:true}:{}),documents:fetched.docs.length,deaths:deaths.length,intentions:intentions.length,accepted_rows:result.rows.length,parser_status:status}};
 }
 
 // ─────────────────────── Borek Fałęcki: intencje pogrzebowe (eParafia) ───────────────────────
@@ -1257,11 +1305,11 @@ function latestYearLink(html,source){
 }
 async function parseEparafiaIntencjePogrzebowe(source,{fetcher=fetchText,state=null,referenceIso=todayIso()}={}){
   const r=await fetcher(source.list_url||source.url);
-  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:failureDiagnostics(r)};
   const pageUrl=latestYearLink(r.text,source);
   if(!pageUrl) return {rows:[],error:`${source.name}: nie znaleziono podstrony roku`,diagnostics:{http_status:r.status,parser_status:'parser_broken'}};
   const p=await fetcher(pageUrl);
-  if(!p.ok) return {rows:[],error:p.error||`HTTP ${p.status}`,diagnostics:{http_status:p.status,parser_status:p.status===403?'blocked':'http_error'}};
+  if(!p.ok) return {rows:[],error:p.error||`HTTP ${p.status}`,diagnostics:failureDiagnostics(p)};
   const {deaths,intentions}=parseEparafiaIntencjePogrzeboweHtml(p.text,source,pageUrl,referenceIso);
   const nextState=deaths.length?{first_seen:applyFirstSeen(deaths,state,r=>personKey(r.name),referenceIso)}:(state??undefined);
   const rows=[...deaths,...intentions];
@@ -1269,34 +1317,96 @@ async function parseEparafiaIntencjePogrzebowe(source,{fetcher=fetchText,state=n
 }
 
 // ─────────────────────── Borek Fałęcki: ewidencja grobów (eParafia) ───────────────────────
-// Wyszukiwarka „Znajdź grób” pobiera do przeglądarki cały publiczny plik JSON i filtruje
-// go lokalnie. Plik ma ok. 1,2 MB i nagłówek Last-Modified, więc pytamy warunkowo
-// (If-Modified-Since): bez zmian serwer odpowiada 304 i używamy zapisanych wpisów.
+// Wyszukiwarka „Znajdź grób” (list_url) ładuje do przeglądarki cały publiczny plik JSON
+// instrukcją $.getJSON("…/_upload/strona_3955/pio_NNNN.txt", …), zapisaną wprost w HTML strony,
+// i filtruje go lokalnie po polach Nazwisko i Imie. Plik ma nagłówek Last-Modified, więc pytamy
+// warunkowo (If-Modified-Since): bez zmian serwer odpowiada 304 i używamy zapisanych wpisów.
 // Plik podaje tylko rok zgonu. Do rekordów trafiają wpisy z nazwiskami z search_terms —
 // porównanie po całych członach nazwiska, bo „Derenda” to inne nazwisko niż „Dereń”.
+//
+// Przy aktualizacji ewidencji parafia publikuje plik pod nową nazwą, a stary znika
+// (2026-10-30: pio_2480.txt → pio_2507.txt, HTTP 404). Wtedy — i tylko wtedy — pobieramy stronę
+// wyszukiwarki i czytamy aktualny adres z instrukcji $.getJSON() w jej HTML. JavaScriptu nie
+// wykonujemy. Adres musi wskazywać plik .txt w katalogu /clients/…/_upload/ tego samego hosta,
+// pierwsze pobranie nowego pliku idzie bez If-Modified-Since, a adres trafia do stanu źródła
+// dopiero po sprawdzeniu struktury pliku (nextSourceCacheEntry nie zapisuje stanu przy błędzie).
 function ewidencjaMatches(nazwisko,terms){
   const tokens=personKey(nazwisko).split(' ').filter(Boolean);
   return terms.some(t=>tokens.includes(personKey(t)));
 }
+// Pola, po których filtruje wyszukiwarka parafii (data[i].Nazwisko, data[i].Imie).
+const EWIDENCJA_REQUIRED_FIELDS=['Nazwisko','Imie'];
+// Dopuszczalny odsetek wpisów bez wymaganych pól — pojedynczy uszkodzony wpis nie wyłącza źródła,
+// ale plik o innej budowie (np. strona HTML albo inna lista) jest odrzucany.
+const EWIDENCJA_MAX_MALFORMED_SHARE=0.01;
 function parseEwidencjaGrobowJson(text,terms){
   const data=JSON.parse(String(text).replace(/^﻿/,''));
   if(!Array.isArray(data)) throw new Error('plik ewidencji nie jest listą');
-  return {total:data.length,records:data.filter(r=>ewidencjaMatches(r?.Nazwisko,terms)).map(r=>({
+  if(!data.length) throw new Error('plik ewidencji jest pusty');
+  const malformed=data.filter(r=>!r||typeof r!=='object'||Array.isArray(r)||!EWIDENCJA_REQUIRED_FIELDS.every(k=>k in r)).length;
+  if(malformed>data.length*EWIDENCJA_MAX_MALFORMED_SHARE) throw new Error(`plik ewidencji ma nieoczekiwaną strukturę: ${malformed} z ${data.length} wpisów bez pól ${EWIDENCJA_REQUIRED_FIELDS.join(', ')}`);
+  return {total:data.length,records:data.filter(r=>r&&typeof r==='object'&&ewidencjaMatches(r.Nazwisko,terms)).map(r=>({
     IdGrobu:clean(r.IdGrobu),Imie:clean(String(r.Imie||'').replace(/\/[^/]*\/?/g,' ')),Nazwisko:clean(r.Nazwisko),
     NrKwatery:clean(r.NrKwatery),NrGrobu:clean(r.NrGrobu),RokZgonu:clean(r.RokZgonu)
   }))};
 }
+const EWIDENCJA_GETJSON=/\$\.getJSON\(\s*(["'])([^"'\s]+)\1/g;
+function isAllowedEwidencjaUrl(url,pageUrl){
+  let u,page;
+  try{ u=new URL(url); page=new URL(pageUrl); }catch{ return false; }
+  return u.protocol==='https:'&&u.hostname===page.hostname&&!u.search&&!u.hash&&/^\/clients\/[^?#]*\/_upload\/[^?#]+\.txt$/i.test(u.pathname);
+}
+// Adresy plików z instrukcji $.getJSON() strony wyszukiwarki — tylko te, które przechodzą
+// isAllowedEwidencjaUrl. Wywołujący wymaga dokładnie jednego.
+function ewidencjaDataUrlsFromPage(html,pageUrl){
+  const found=[];
+  for(const m of String(html||'').matchAll(EWIDENCJA_GETJSON)){
+    const u=absoluteUrl(m[2],pageUrl);
+    if(u&&isAllowedEwidencjaUrl(u,pageUrl)) found.push(u);
+  }
+  return [...new Set(found)];
+}
+// Plik, o który pytamy: odnaleziony wcześniej (state.data_url), dopóki konfiguracja wskazuje
+// ten sam data_url co w chwili odnalezienia. Ręczna zmiana data_url w konfiguracji wygrywa.
+function ewidencjaDataUrl(source,state){
+  const configured=source.data_url;
+  return state?.data_url&&state.configured_data_url===configured?state.data_url:configured;
+}
 async function parseEparafiaEwidencjaGrobow(source,{session=createHttpSession({timeoutMs:30000}),state=null,referenceIso=todayIso()}={}){
   const terms=(source.search_terms||[]).map(clean).filter(Boolean);
+  const accept='application/json,text/plain;q=0.9,*/*;q=0.8';
+  const configuredUrl=source.data_url;
+  const dataUrl=ewidencjaDataUrl(source,state);
   const cached=Array.isArray(state?.records)?state.records:null;
-  const headers={accept:'application/json,text/plain;q=0.9,*/*;q=0.8',...(cached&&state?.last_modified?{'if-modified-since':state.last_modified}:{})};
-  const r=await session.request(source.data_url,{headers});
+  // Zapytanie warunkowe wyłącznie o plik, z którego pochodzą zapisane wpisy. Stan sprzed
+  // zapisywania adresu (bez data_url) albo z innego pliku → pobranie bez If-Modified-Since.
+  const sameFile=!!cached&&state?.data_url===dataUrl;
+  const diag={data_url:dataUrl};
+  let r=await session.request(dataUrl,{headers:{accept,...(sameFile&&state?.last_modified?{'if-modified-since':state.last_modified}:{})}});
+  let usedUrl=dataUrl,discovered=false;
+  if(r.status===404&&source.list_url){
+    const page=await session.request(source.list_url);
+    if(!page.ok) return {rows:[],error:`${source.name}: plik ewidencji HTTP 404, strona wyszukiwarki: ${clean(page.error||`HTTP ${page.status}`)}`,diagnostics:{...failureDiagnostics(page),...diag}};
+    const candidates=ewidencjaDataUrlsFromPage(page.text,source.list_url);
+    if(candidates.length!==1){
+      const why=candidates.length?`${candidates.length} różne adresy pliku w $.getJSON()`:'brak adresu pliku w $.getJSON()';
+      return {rows:[],error:`${source.name}: plik ewidencji HTTP 404, na stronie wyszukiwarki ${why}`,diagnostics:{http_status:404,parser_status:'parser_broken',...diag}};
+    }
+    if(candidates[0]===dataUrl) return {rows:[],error:`${source.name}: HTTP 404 — strona wyszukiwarki wskazuje ten sam, niedostępny plik`,diagnostics:{http_status:404,parser_status:'http_error',...diag}};
+    usedUrl=candidates[0];
+    discovered=true;
+    diag.data_url=usedUrl;
+    diag.data_url_discovered=true;
+    diag.previous_data_url=dataUrl;
+    // Nowy plik: pierwsze pobranie zawsze bez If-Modified-Since.
+    r=await session.request(usedUrl,{headers:{accept}});
+  }
   let records=cached,total=state?.total_records??null,notModified=false;
-  if(r.status===304&&cached){ notModified=true; }
-  else if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{http_status:r.status,parser_status:r.status===403?'blocked':'http_error'}};
+  if(r.status===304&&sameFile&&!discovered){ notModified=true; }
+  else if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`,diagnostics:{...failureDiagnostics(r),...diag}};
   else{
     try{ ({records,total}=parseEwidencjaGrobowJson(r.text,terms)); }
-    catch(e){ return {rows:[],error:`${source.name}: ${String(e?.message||e)}`,diagnostics:{http_status:r.status,parser_status:'parser_broken'}}; }
+    catch(e){ return {rows:[],error:`${source.name}: ${String(e?.message||e)}`,diagnostics:{http_status:r.status,parser_status:'parser_broken',...diag}}; }
   }
   const refYear=Number(String(referenceIso).slice(0,4));
   let historical=0;
@@ -1313,11 +1423,20 @@ async function parseEparafiaEwidencjaGrobow(source,{session=createHttpSession({t
     if(year&&year<refYear-1&&rowMatchesPhrases(row)){ historical+=1; return false; }
     return true;
   });
+  // first_seen jest wspólne dla kolejnych wersji pliku: wpis obecny w poprzedniej wersji
+  // zachowuje datę pierwszego odczytu (albo znacznik listy bazowej), nowy dostaje dzisiejszą.
   const first_seen=applyFirstSeen(rows,state,r=>`${r.place}|${personKey(r.name)}|${r.year_death||''}`,referenceIso);
   for(const row of rows) if(row.date_reported) row.note=`${row.note}; nowy wpis od ${row.date_reported}`;
-  const lastModified=(notModified?null:r.header?.('last-modified'))||state?.last_modified||null;
-  return {rows,state:{last_modified:lastModified,total_records:total,records,first_seen},error:null,
-    diagnostics:{http_status:r.status,not_modified:notModified,total_records:total,historical_skipped:historical,accepted_rows:rows.length,parser_status:rows.length?'ok':'empty'}};
+  // Last-Modified należy do konkretnego pliku — nowego pliku nie wolno pytać datą starego.
+  const lastModified=notModified?(state?.last_modified||null):(r.header?.('last-modified')||null);
+  const keepDiscovery=!discovered&&state?.data_url===usedUrl;
+  const nextState={
+    data_url:usedUrl,configured_data_url:configuredUrl,last_modified:lastModified,total_records:total,records,first_seen,
+    ...(discovered?{discovered_at:referenceIso,discovered_from:dataUrl}:{}),
+    ...(keepDiscovery&&state?.discovered_at?{discovered_at:state.discovered_at,discovered_from:state.discovered_from}:{})
+  };
+  return {rows,state:nextState,error:null,
+    diagnostics:{http_status:r.status,...diag,not_modified:notModified,total_records:total,...(state?.data_url!==usedUrl&&state?.total_records!=null?{previous_total_records:state.total_records}:{}),historical_skipped:historical,accepted_rows:rows.length,parser_status:rows.length?'ok':'empty'}};
 }
 
 // ─────────────────────────── Warstwa wspólna ───────────────────────────
@@ -1433,9 +1552,16 @@ const isConfirmedEmpty=(parsed)=>parsed?.diagnostics?.parser_status==='empty_con
 // kodu, i bywa jednorazowe — 2026-08-28 gabriel24.pl przeterminował jeden przebieg
 // i odpowiadał normalnie w następnym. Odpowiedź serwera z błędnym statusem (404, 500)
 // do tej kategorii NIE należy: tam serwer działa i mówi coś konkretnego.
+//
+// Do tej samej kategorii należy strona weryfikacji anty-botowej z kodem 200 (challenge):
+// hosting włącza ją okresowo (Kliny Zacisze, 2026-11-27…29), a w kolejnym przebiegu strona
+// odpowiada normalnie. Pierwsza taka odpowiedź to ostrzeżenie, seria — błąd. Wyzwania nie
+// obchodzimy i nie ponawiamy; 403 (trwała odmowa) do tej kategorii nie należy.
+const isIntermittentChallenge=(parsed)=>parsed?.diagnostics?.parser_status==='blocked'&&parsed?.diagnostics?.challenge===true;
 const isTransientNetworkFailure=(parsed)=>{
   const d=parsed?.diagnostics||{};
   if(d.parser_status==='timeout_budget') return true;
+  if(isIntermittentChallenge(parsed)) return true;
   return d.parser_status==='http_error'&&Number(d.http_status||0)===0;
 };
 
@@ -1473,10 +1599,11 @@ function classifySourceOutcome({source={},parsed={},health={},toleranceDays=14,e
       // kondycji jeszcze go nie zapisał.
       const streak=Math.max(1,Number(health.fail_streak||0));
       const entry={...base,fail_streak:streak};
+      const what=isIntermittentChallenge(parsed)?'strona weryfikacji anty-botowej zamiast treści':'przejściowe niepowodzenie odczytu';
       if(streak<networkFailAlert){
-        return {kind:'warning',entry:{...entry,error:`${clean(parsed.error)} — przejściowe niepowodzenie odczytu (${streak} z ${networkFailAlert} przed eskalacją do błędu)`}};
+        return {kind:'warning',entry:{...entry,error:`${clean(parsed.error)} — ${what} (${streak} z ${networkFailAlert} przed eskalacją do błędu)`}};
       }
-      return {kind:'error',entry:{...entry,error:`${clean(parsed.error)} — ${streak} nieudane odczyty z rzędu, źródło wymaga sprawdzenia`}};
+      return {kind:'error',entry:{...entry,error:`${clean(parsed.error)} — ${streak} nieudane odczyty z rzędu (${what}), źródło wymaga sprawdzenia`}};
     }
     return {kind:'error',entry:{...base,error:clean(parsed.error)}};
   }
@@ -1544,14 +1671,14 @@ export {
   parseSwJadwigaPogrzebowe,parseSwJadwigaPogrzeboweHtml,parseGenericHtml,parseSource,
   buildMatchHaystack,rowMatchesPhrases,isIntentionLikeSource,isIntentionLikeRow,isEligibleDeathRow,
   mergeRequiredSources,mergeDuplicateRows,dedupeKeyForRow,resolveJobOutcome,buildFallbackSummaryForHelena,isMeaningfulRow,
-  isBlockedByAntiBot,isConfirmedEmpty,isTransientNetworkFailure,daysBetween,classifySourceOutcome,zckConfirmsNoFunerals,
+  isBlockedByAntiBot,isConfirmedEmpty,isTransientNetworkFailure,isIntermittentChallenge,failureStatus,parishRelocationCandidate,daysBetween,classifySourceOutcome,zckConfirmsNoFunerals,
   fetchDetailRows,DETAIL_FETCH_BUDGET_MS,
   parseRssItems,parseKarawanFeedXml,zckCsrfToken,addDaysIso,
   parseZckLokalizator,parseZckGraveyards,zckLocatorRows,ZCK_LOCATOR_BASELINE,ZCK_WATCHED_GRAVES,
   parseLooseDate,extractDeathNames,findDeathListNames,extractIntentions,cleanIntentionText,applyFirstSeen,
   PARISH_PROFILES,parseParishSource,parishRowsFromDocument,
   parseEparafiaIntencjePogrzebowe,parseEparafiaIntencjePogrzeboweHtml,
-  parseEparafiaEwidencjaGrobow,parseEwidencjaGrobowJson,
+  parseEparafiaEwidencjaGrobow,parseEwidencjaGrobowJson,ewidencjaDataUrlsFromPage,isAllowedEwidencjaUrl,ewidencjaDataUrl,
   parseEklepsydraEventsHtml,enrichPukFromDetails,
   isPriorityHit,deathWindowDate,reuseCachedResult,nextSourceCacheEntry,INTENTION_SOURCE_TYPES
 };

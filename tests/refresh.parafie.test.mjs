@@ -7,7 +7,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {
   mergeRequiredSources, parseParishSource, parseEparafiaIntencjePogrzebowe, parseEparafiaEwidencjaGrobow,
-  parseLooseDate, extractDeathNames, cleanIntentionText, applyFirstSeen, PARISH_PROFILES
+  parseLooseDate, extractDeathNames, cleanIntentionText, applyFirstSeen, PARISH_PROFILES,
+  classifySourceOutcome, parishRelocationCandidate, ewidencjaDataUrlsFromPage, isAllowedEwidencjaUrl
 } from '../scripts/nekrolog_core.mjs';
 
 const fixture = (name) => fs.readFile(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -288,4 +289,232 @@ test('pierwszy odczyt wpisów: lista bazowa, potem data pierwszego zauważenia',
   assert.equal(second['Ewa Zielińska'], '2026-10-28');
   assert.equal(b[2].date_reported, '2026-10-28');
   assert.equal(b[0].date_reported, undefined);
+});
+
+// ── Kliny Zacisze: przeniesiony wpis z ogłoszeniami (R1 analizy z 2026-12-02) ──
+const ZACISZE_OLD = 'https://www.kalinowski.malopolska.pl/2026/03/ogloszenia-parafialne/';
+const ZACISZE_NEW = 'https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/';
+const zaciszeAt = (url) => ({ ...SOURCES.zacisze_ogloszenia, url, list_url: url });
+
+test('Kliny Zacisze: definicja wskazuje wpis z listopada 2026', () => {
+  assert.equal(SOURCES.zacisze_ogloszenia.list_url, ZACISZE_NEW);
+  assert.ok(PARISH_PROFILES.zacisze_ogloszenia.relocate.test('/2026/11/ogloszenia-parafialne/'));
+});
+
+test('Kliny Zacisze: przy 404 nowy adres z menu strony błędu, zapisany w stanie po udanym odczycie', async () => {
+  const page404 = await fixture('zacisze_404_menu_2026-12-02.html');
+  const content = await fixture('zacisze_ogloszenia_2026-10-27.html');
+  const asked = [];
+  const fetcher = async (url) => {
+    asked.push(url);
+    if (url === ZACISZE_NEW) return { ok: true, status: 200, text: content };
+    return { ok: false, status: 404, text: page404, error: 'HTTP 404 (prób: 1)' };
+  };
+  const source = zaciszeAt(ZACISZE_OLD);
+  const first = await parseParishSource(source, { fetcher, referenceIso: REF });
+  assert.equal(first.error, null);
+  assert.deepEqual(asked, [ZACISZE_OLD, ZACISZE_NEW]);
+  assert.ok(first.rows.length > 0);
+  assert.equal(first.diagnostics.relocated, true);
+  assert.equal(first.diagnostics.document_url, ZACISZE_NEW);
+  assert.equal(first.state.relocated_url, ZACISZE_NEW);
+  assert.equal(first.state.relocated_from, ZACISZE_OLD);
+  assert.ok(first.rows.every((r) => r.url === ZACISZE_NEW));
+
+  // Kolejny przebieg idzie od razu pod nowy adres — jedno żądanie, jak przed przeniesieniem.
+  asked.length = 0;
+  const second = await parseParishSource(source, { fetcher, state: first.state, referenceIso: REF });
+  assert.deepEqual(asked, [ZACISZE_NEW]);
+  assert.equal(second.rows.length, first.rows.length);
+  assert.equal(second.diagnostics.relocated, undefined);
+
+  // Ręczna zmiana adresu w konfiguracji wygrywa z zapisanym stanem.
+  asked.length = 0;
+  const manual = 'https://www.kalinowski.malopolska.pl/2027/01/ogloszenia-parafialne/';
+  await parseParishSource(zaciszeAt(manual), { fetcher, state: first.state, referenceIso: REF });
+  assert.equal(asked[0], manual);
+});
+
+test('Kliny Zacisze: wybór najnowszego wpisu z menu, tylko ten sam host', () => {
+  const html = `<a href="/2026/09/ogloszenia-parafialne/">wrzesień</a>
+    <a href="https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/">listopad</a>
+    <a href="https://example.org/2027/01/ogloszenia-parafialne/">obcy host</a>
+    <a href="https://www.kalinowski.malopolska.pl/2026/12/inny-wpis/">inny wpis</a>`;
+  assert.equal(parishRelocationCandidate(html, zaciszeAt(ZACISZE_OLD), PARISH_PROFILES.zacisze_ogloszenia, ZACISZE_OLD), ZACISZE_NEW);
+  // Link do tego samego, niedostępnego adresu nie jest kandydatem.
+  assert.equal(parishRelocationCandidate(`<a href="${ZACISZE_OLD}">x</a>`, zaciszeAt(ZACISZE_OLD), PARISH_PROFILES.zacisze_ogloszenia, ZACISZE_OLD), null);
+});
+
+test('Kliny Zacisze: 404 bez nowego adresu w menu to błąd bez kolejnych żądań', async () => {
+  const asked = [];
+  const fetcher = async (url) => { asked.push(url); return { ok: false, status: 404, text: '<html><body><a href="/parafia/">Parafia</a></body></html>', error: 'HTTP 404 (prób: 1)' }; };
+  const out = await parseParishSource(zaciszeAt(ZACISZE_OLD), { fetcher, referenceIso: REF });
+  assert.match(out.error, /nie znaleziono nowego adresu/);
+  assert.equal(out.diagnostics.parser_status, 'http_error');
+  assert.equal(out.state, undefined);
+  assert.equal(asked.length, 1);
+});
+
+// ── Strona weryfikacji anty-botowej z kodem 200 (R3) ──
+test('strona weryfikacji zamiast treści: blokada, pierwsza — ostrzeżenie, seria — błąd', async () => {
+  const fetcher = async () => ({ ok: false, status: 200, challenge: true, text: '', error: 'HTTP 200 — strona weryfikacji anty-botowej („One moment, please...”) (prób: 1)' });
+  const source = SOURCES.zacisze_intencje;
+  const parsed = await parseParishSource(source, { fetcher, referenceIso: REF });
+  assert.equal(parsed.diagnostics.parser_status, 'blocked');
+  assert.equal(parsed.diagnostics.challenge, true);
+  assert.equal(parsed.diagnostics.http_status, 200);
+  const first = classifySourceOutcome({ source, parsed, health: { fail_streak: 1 }, networkFailAlert: 2 });
+  assert.equal(first.kind, 'warning');
+  assert.match(first.entry.error, /strona weryfikacji anty-botowej zamiast treści/);
+  assert.equal(classifySourceOutcome({ source, parsed, health: { fail_streak: 2 }, networkFailAlert: 2 }).kind, 'error');
+  // Trwała odmowa (403) nie jest przejściowa — od razu błąd.
+  const denied = { rows: [], error: 'HTTP 403 (prób: 1)', diagnostics: { http_status: 403, parser_status: 'blocked' } };
+  assert.equal(classifySourceOutcome({ source, parsed: denied, health: { fail_streak: 0 } }).kind, 'error');
+});
+
+// ── Borek: nowy plik ewidencji odczytany ze strony „Znajdź grób” (R2) ──
+const EWIDENCJA_OLD = 'https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2480.txt';
+const EWIDENCJA_NEW = 'https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt';
+const LM_OLD = 'Mon, 26 Oct 2026 15:39:34 GMT';
+const LM_NEW = 'Fri, 30 Oct 2026 09:12:00 GMT';
+const borekAt = (dataUrl) => ({ ...SOURCES.borek_ewidencja_grobow, data_url: dataUrl });
+
+// Sesja-atrapa: mapa adres → odpowiedź; zapisuje adresy i nagłówki zapytań.
+function ewidencjaSession(routes) {
+  const calls = [];
+  return {
+    calls,
+    request: async (url, opts = {}) => {
+      calls.push({ url, headers: opts.headers || {} });
+      const route = routes[url];
+      const res = typeof route === 'function' ? await route(opts.headers || {}) : route;
+      if (!res) return { ok: false, status: 404, text: '<html>Nie znaleziono</html>', header: () => null, error: 'HTTP 404 (prób: 1)' };
+      return { header: () => null, error: res.ok === false ? `HTTP ${res.status} (prób: 1)` : null, ...res };
+    }
+  };
+}
+// Stan zapisany przez wersję sprzed tej zmiany: bez data_url, z listą bazową first_seen.
+async function legacyState() {
+  const session = ewidencjaSession({ [EWIDENCJA_OLD]: { ok: true, status: 200, text: await fixture('borek_ewidencja_grobow_2026-10-26.json'), header: (n) => (n === 'last-modified' ? LM_OLD : null) } });
+  const out = await parseEparafiaEwidencjaGrobow(borekAt(EWIDENCJA_OLD), { session, referenceIso: REF });
+  const { data_url, configured_data_url, ...legacy } = out.state;
+  return legacy;
+}
+
+test('Borek: definicja wskazuje plik pio_2507.txt, a strona wyszukiwarki — ten sam adres', async () => {
+  assert.equal(SOURCES.borek_ewidencja_grobow.data_url, EWIDENCJA_NEW);
+  const page = await fixture('borek_znajdz_grob_fragment_2026-12-02.html');
+  assert.deepEqual(ewidencjaDataUrlsFromPage(page, SOURCES.borek_ewidencja_grobow.list_url), [EWIDENCJA_NEW]);
+});
+
+test('Borek: po 404 adres pliku z $.getJSON() strony wyszukiwarki, pierwsze pobranie bez If-Modified-Since', async () => {
+  const state = await legacyState();
+  const json = await fixture('borek_ewidencja_grobow_2026-10-26.json');
+  const session = ewidencjaSession({
+    [SOURCES.borek_ewidencja_grobow.list_url]: { ok: true, status: 200, text: await fixture('borek_znajdz_grob_fragment_2026-12-02.html') },
+    [EWIDENCJA_NEW]: (h) => (h['if-modified-since'] === LM_NEW
+      ? { ok: false, status: 304, text: '' }
+      : { ok: true, status: 200, text: json, header: (n) => (n === 'last-modified' ? LM_NEW : null) })
+  });
+  const source = borekAt(EWIDENCJA_OLD);
+  const out = await parseEparafiaEwidencjaGrobow(source, { session, state, referenceIso: '2026-12-02' });
+  assert.equal(out.error, null);
+  assert.deepEqual(session.calls.map((c) => c.url), [EWIDENCJA_OLD, SOURCES.borek_ewidencja_grobow.list_url, EWIDENCJA_NEW]);
+  // Stary plik był znany — pytanie warunkowe; nowy plik — zawsze bez If-Modified-Since.
+  assert.equal(session.calls[0].headers['if-modified-since'], undefined, 'stan sprzed zmiany nie ma data_url, więc też bez warunku');
+  assert.equal(session.calls[2].headers['if-modified-since'], undefined);
+  assert.equal(out.diagnostics.data_url, EWIDENCJA_NEW);
+  assert.equal(out.diagnostics.data_url_discovered, true);
+  assert.equal(out.diagnostics.previous_data_url, EWIDENCJA_OLD);
+  assert.equal(out.state.data_url, EWIDENCJA_NEW);
+  assert.equal(out.state.configured_data_url, EWIDENCJA_OLD);
+  assert.equal(out.state.discovered_from, EWIDENCJA_OLD);
+  assert.equal(out.state.last_modified, LM_NEW);
+  // first_seen przechodzi na nowy plik: wpisy z listy bazowej nie stają się „nowymi”.
+  assert.equal(out.rows.length, 9);
+  assert.ok(out.rows.every((r) => r.date_reported === undefined));
+  assert.deepEqual(out.state.first_seen, state.first_seen);
+
+  // Kolejny przebieg: od razu nowy plik, zapytanie warunkowe jego datą → 304.
+  session.calls.length = 0;
+  const next = await parseEparafiaEwidencjaGrobow(source, { session, state: out.state, referenceIso: '2026-12-02' });
+  assert.deepEqual(session.calls.map((c) => c.url), [EWIDENCJA_NEW]);
+  assert.equal(session.calls[0].headers['if-modified-since'], LM_NEW);
+  assert.equal(next.diagnostics.not_modified, true);
+  assert.equal(next.rows.length, 9);
+  assert.equal(next.state.discovered_from, EWIDENCJA_OLD);
+});
+
+test('Borek: nowy wpis w nowej wersji pliku dostaje datę pierwszego odczytu', async () => {
+  const state = await legacyState();
+  const records = JSON.parse(await fixture('borek_ewidencja_grobow_2026-10-26.json'));
+  records.push({ NrKwatery: '40', NrGrobu: '12', Nazwisko: 'Gawin', Imie: 'Stanisław', RokZgonu: '2026', IdGrobu: '40/12' });
+  const session = ewidencjaSession({ [EWIDENCJA_NEW]: { ok: true, status: 200, text: JSON.stringify(records) } });
+  const out = await parseEparafiaEwidencjaGrobow(borekAt(EWIDENCJA_NEW), { session, state, referenceIso: '2026-12-02' });
+  assert.equal(out.error, null);
+  const fresh = out.rows.filter((r) => r.date_reported);
+  assert.deepEqual(fresh.map((r) => [r.name, r.date_reported]), [['Stanisław Gawin', '2026-12-02']]);
+  assert.equal(out.state.data_url, EWIDENCJA_NEW);
+  assert.equal(out.state.discovered_from, undefined, 'adres z konfiguracji, nie odnaleziony');
+});
+
+test('Borek: adres spoza katalogu /clients/…/_upload/ tego hosta jest odrzucany bez pobierania', async () => {
+  const page = (url) => `<script>$.getJSON("${url}", function(data) {});</script>`;
+  for (const bad of [
+    'https://example.org/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt',
+    'http://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt',
+    'https://zwycieska.eparafia.pl/panel/eksport.php',
+    'https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt?x=1'
+  ]) {
+    assert.equal(isAllowedEwidencjaUrl(bad, SOURCES.borek_ewidencja_grobow.list_url), false, bad);
+    const session = ewidencjaSession({ [SOURCES.borek_ewidencja_grobow.list_url]: { ok: true, status: 200, text: page(bad) } });
+    const out = await parseEparafiaEwidencjaGrobow(borekAt(EWIDENCJA_OLD), { session, referenceIso: REF });
+    assert.match(out.error, /brak adresu pliku w \$\.getJSON\(\)/);
+    assert.equal(out.diagnostics.parser_status, 'parser_broken');
+    assert.equal(out.state, undefined);
+    assert.equal(session.calls.length, 2, 'bez żądania do odrzuconego adresu');
+  }
+  // Względny adres w tym samym katalogu jest poprawny.
+  assert.deepEqual(ewidencjaDataUrlsFromPage(page('/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt'), SOURCES.borek_ewidencja_grobow.list_url), [EWIDENCJA_NEW]);
+});
+
+test('Borek: nowy plik o złej strukturze nie trafia do stanu', async () => {
+  const listPage = await fixture('borek_znajdz_grob_fragment_2026-12-02.html');
+  for (const [body, why] of [
+    ['<html><title>Błąd</title></html>', /Unexpected token|JSON/],
+    ['{"Nazwisko":"Gawin"}', /nie jest listą/],
+    ['[]', /pusty/],
+    ['[{"Name":"Jan","Surname":"Gawin"}]', /nieoczekiwaną strukturę/]
+  ]) {
+    const session = ewidencjaSession({
+      [SOURCES.borek_ewidencja_grobow.list_url]: { ok: true, status: 200, text: listPage },
+      [EWIDENCJA_NEW]: { ok: true, status: 200, text: body }
+    });
+    const out = await parseEparafiaEwidencjaGrobow(borekAt(EWIDENCJA_OLD), { session, state: await legacyState(), referenceIso: REF });
+    assert.match(out.error, why, body);
+    assert.equal(out.diagnostics.parser_status, 'parser_broken');
+    assert.equal(out.diagnostics.data_url_discovered, true);
+    assert.equal(out.state, undefined, 'stan (i first_seen) zostaje bez zmian');
+  }
+});
+
+test('Borek: strona wyszukiwarki wskazuje ten sam niedostępny plik albo kilka plików', async () => {
+  const same = ewidencjaSession({ [SOURCES.borek_ewidencja_grobow.list_url]: { ok: true, status: 200, text: `$.getJSON("${EWIDENCJA_OLD}", function(data) {})` } });
+  const a = await parseEparafiaEwidencjaGrobow(borekAt(EWIDENCJA_OLD), { session: same, referenceIso: REF });
+  assert.match(a.error, /ten sam, niedostępny plik/);
+  assert.equal(same.calls.length, 2);
+
+  const two = ewidencjaSession({ [SOURCES.borek_ewidencja_grobow.list_url]: { ok: true, status: 200, text: `$.getJSON("${EWIDENCJA_NEW}");$.getJSON('${EWIDENCJA_NEW.replace('2507', '2508')}');` } });
+  const b = await parseEparafiaEwidencjaGrobow(borekAt(EWIDENCJA_OLD), { session: two, referenceIso: REF });
+  assert.match(b.error, /2 różne adresy/);
+  assert.equal(two.calls.length, 2);
+});
+
+test('Borek: ręczna zmiana data_url w konfiguracji wygrywa z odnalezionym adresem', async () => {
+  const session = ewidencjaSession({});
+  const state = { data_url: EWIDENCJA_NEW, configured_data_url: EWIDENCJA_OLD, records: [], first_seen: {}, last_modified: LM_NEW };
+  const manual = EWIDENCJA_NEW.replace('2507', '2600');
+  await parseEparafiaEwidencjaGrobow({ ...borekAt(manual), list_url: null }, { session, state, referenceIso: REF });
+  assert.equal(session.calls[0].url, manual);
+  assert.equal(session.calls[0].headers['if-modified-since'], undefined);
 });

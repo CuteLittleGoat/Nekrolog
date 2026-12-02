@@ -266,6 +266,9 @@ function renderStatus(snap, job, errors, matches) {
         d.rows !== undefined ? `rekordy=${d.rows}` : "",
         d.empty_streak ? `pustych z rzędu=${d.empty_streak}` : "",
         d.blocked_since ? `zablokowane od ${formatTs(d.blocked_since)}` : "",
+        d.challenge ? "strona weryfikacji anty-botowej zamiast treści" : "",
+        d.relocated && d.document_url ? `nowy adres z menu: ${d.document_url}` : "",
+        d.data_url_discovered && d.data_url ? `nowy plik ewidencji: ${d.data_url}` : "",
         d.error ? `BŁĄD: ${d.error}` : ""
       ];
       logLines.push(`- ${compact(parts).join(" | ")}`);
@@ -273,7 +276,7 @@ function renderStatus(snap, job, errors, matches) {
   }
 
   if (warningsList.length) {
-    logLines.push("", "Ostrzeżenia (blokady zewnętrzne, nie degradują statusu):");
+    logLines.push("", "Ostrzeżenia (blokady zewnętrzne i pojedyncze niepowodzenia odczytu, nie degradują statusu):");
     logLines.push(...warningsList.slice(0, 10).map((line) => `- ${line}`));
   }
 
