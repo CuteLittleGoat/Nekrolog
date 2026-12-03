@@ -1,26 +1,5 @@
 {
-  "generated_at": "2026-12-02T04:13:21.341Z",
-  "errors": [
-    {
-      "source_id": "salwator_grobonet",
-      "source_name": "Kraków Salwator – Groby (Grobonet)",
-      "url": "https://krakowsalwator.grobonet.com/grobonet/start.php",
-      "blocked_since": "2026-10-19T22:50:50.823Z",
-      "blocked_days": 43,
-      "error": "HTTP 403 (prób: 1) — blokada anty-botowa źródła, trwa 43 dni; przekroczono próg 14 dni — źródło wymaga decyzji (przywrócenie dostępu albo enabled: false)"
-    },
-    {
-      "source_id": "zacisze_ogloszenia",
-      "source_name": "Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia",
-      "url": "https://www.kalinowski.malopolska.pl/2026/03/ogloszenia-parafialne/",
-      "error": "HTTP 404 (prób: 1)"
-    },
-    {
-      "source_id": "borek_ewidencja_grobow",
-      "source_name": "Cmentarz Borek Fałęcki – Ewidencja grobów",
-      "url": "https://zwycieska.eparafia.pl/znajdz-grob",
-      "error": "HTTP 404 (prób: 1)"
-    }
-  ],
+  "generated_at": "2026-12-03T08:51:49.899Z",
+  "errors": [],
   "warnings": []
 }

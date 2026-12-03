@@ -2,6 +2,24 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Kazimierz-Kucharski-BTIWJYRG9T68": {
+          "place": "Cmentarz Batowice (Kaplica Powstańców)",
+          "address": "Powstańców 48 Kraków",
+          "time": "12:20",
+          "date": "2026-12-07"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Irena-Borkowska-WKNEWQF3X3TI": {
+          "place": "Cmentarz Batowice (Kaplica Reduta)",
+          "address": "Powstańców 48 Kraków",
+          "time": "11:40",
+          "date": "2026-12-07"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Ryszard-Florczyk-M9LCPRZHVD61": {
+          "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie dnia 4 grudnia 2026 r. o godz. 13:00 w Kaplicy na Cmentarzu w Borku Fałęckim przy ul. Zawiłej. po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku , o czym zawiadamia pogrążona w smutku RODZINA",
+          "address": "Zawiła Kraków",
+          "time": "13:00",
+          "date": "2026-12-04"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Cecylia-Lacheta-6Q41E63FPASL": {
           "place": "Kościół pw. M.B Dobrej Rady",
           "address": "Dygasińskiego 44a 30-820 Kraków",
@@ -152,29 +170,17 @@
           "time": "11:40",
           "date": "2026-11-09"
         },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Wiktor--Majta-GAVE9NBLLJY2": {
-          "place": "Cmentarz Rakowicki",
-          "address": "Rakowicka 26 Kraków",
-          "time": "13:00",
-          "date": "2026-11-06"
-        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Latawiec-B0SOAQFVOM7Q": {
           "place": "Kościół pw. św. Małgorzaty",
           "address": "Papieska Raciborowice",
           "time": "12:00",
           "date": "2026-11-05"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Pawel--Jasinski-3VKSUMO8TUPD": {
-          "place": "MSZA ŚWIĘTA ŻAŁOBNA odprawiona zostanie w środę, 4 listopada 2026 r. o godz. 11:00 w Kaplicy na cmentarzu w Podgórkach Tynieckich przy ul. Wielogórskiej w Krakowie, po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
-          "address": "Wielogórska 16 Kraków",
-          "time": "11:00",
-          "date": "2026-11-04"
         }
       }
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-02T04:12:55.970Z",
+    "fetched_at": "2026-12-03T08:51:24.596Z",
     "result": {
       "rows": [
         {
@@ -391,8 +397,10 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "last_modified": "Mon, 26 Oct 2026 15:39:34 GMT",
-      "total_records": 10366,
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2538.txt",
+      "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
+      "last_modified": "Wed, 02 Dec 2026 15:40:06 GMT",
+      "total_records": 10388,
       "records": [
         {
           "IdGrobu": "14/124",
@@ -477,7 +485,9 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 9, grób 89|irena gawin|2014": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
-      }
+      },
+      "discovered_at": "2026-12-03",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt"
     }
   }
 }
