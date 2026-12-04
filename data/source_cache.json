@@ -2,6 +2,18 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Maria-Zowislo-5WL25C2MVSBJ": {
+          "place": "CEREMONIA POŻEGNALNA odbędzie się we wtorek dnia 8 grudnia 2026 r. o godz. 10:30 w Kaplicy na Cmentarzu w Podgórkach Tynieckich przy ul. Wielogórskiej 16. Po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
+          "address": "Wielogórska 16 Kraków",
+          "time": "10:30",
+          "date": "2026-12-08"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Jerzy-Maniecki-F5XD3NFC1W02": {
+          "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie w poniedziałek 7 grudnia 2026 r .o godz. 14:00 w Kaplicy na Cmentarzu w Borku Fałęckim przy ul . Zawiłej. Po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
+          "address": "Zawiła Kraków",
+          "time": "14:00",
+          "date": "2026-12-07"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Kazimierz-Kucharski-BTIWJYRG9T68": {
           "place": "Cmentarz Batowice (Kaplica Powstańców)",
           "address": "Powstańców 48 Kraków",
@@ -169,18 +181,12 @@
           "address": "Powstańców 48 Kraków",
           "time": "11:40",
           "date": "2026-11-09"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Latawiec-B0SOAQFVOM7Q": {
-          "place": "Kościół pw. św. Małgorzaty",
-          "address": "Papieska Raciborowice",
-          "time": "12:00",
-          "date": "2026-11-05"
         }
       }
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-03T08:51:24.596Z",
+    "fetched_at": "2026-12-04T09:53:42.449Z",
     "result": {
       "rows": [
         {
