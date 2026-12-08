@@ -2,11 +2,23 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Piotr-Kuczera-E1R6R0GA9OEO": {
+          "place": "Cmentarz Rakowicki",
+          "address": "Rakowicka 26 Kraków",
+          "time": "09:00",
+          "date": "2026-12-14"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Andrzej-Wierzbicki-S63W2X6T8R72": {
           "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie w piątek 11 grudnia 2026 r. o godz. 12:00 w Kaplicy na Cmentarzu w Podgórkach Tynieckich przy ul. Wielogórskiej 16 w Krakowie. Po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
           "address": "Wielogórska 16 Kraków",
           "time": "12:00",
           "date": "2026-12-11"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Artur-Koszykowski-PY6WTANEDYKF": {
+          "place": "Cm. Rakowicki",
+          "address": "Rakowicka 26 Kraków",
+          "time": "12:20",
+          "date": "2026-12-10"
         },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Ilona-Dworska-VY8W356SYMUE": {
           "place": "Cmentarz Rakowicki",
@@ -174,7 +186,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-07T20:39:40.178Z",
+    "fetched_at": "2026-12-08T19:25:43.697Z",
     "result": {
       "rows": [
         {
@@ -288,6 +300,7 @@
   "borek_intencje_pogrzebowe": {
     "state": {
       "first_seen": {
+        "jerzy maniecki": "2026-12-08",
         "irena laton": "2026-12-06",
         "stanis aw kuc": "2026-11-27",
         "jozef sliwa": "2026-11-24",
