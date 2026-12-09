@@ -2,6 +2,12 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Irena-Trembecka-7KHJQ5451UW3": {
+          "place": "Cmentarz Rakowicki",
+          "address": "Rakowicka 26 Kraków",
+          "time": "11:00",
+          "date": "2026-12-14"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Piotr-Kuczera-E1R6R0GA9OEO": {
           "place": "Cmentarz Rakowicki",
           "address": "Rakowicka 26 Kraków",
@@ -186,7 +192,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-08T19:25:43.697Z",
+    "fetched_at": "2026-12-09T22:14:16.530Z",
     "result": {
       "rows": [
         {
@@ -405,10 +411,10 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2538.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2540.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Wed, 02 Dec 2026 15:40:06 GMT",
-      "total_records": 10388,
+      "last_modified": "Wed, 09 Dec 2026 14:10:40 GMT",
+      "total_records": 10395,
       "records": [
         {
           "IdGrobu": "14/124",
@@ -494,8 +500,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-03",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt"
+      "discovered_at": "2026-12-09",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2538.txt"
     }
   }
 }
