@@ -175,24 +175,12 @@
           "address": "Rakowicka 26 Kraków",
           "time": "10:20",
           "date": "2026-11-18"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Wlodzimierz-Hojny-UIAFA37CRDKZ": {
-          "place": "Kaplica Cmentarz Rakowicki",
-          "address": "Rakowicka 26 Kraków",
-          "time": "11:00",
-          "date": "2026-11-17"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Wroblewska-8UDS9E71VNSD": {
-          "place": "Cmentarz Batowice (Kaplica Powstańców)",
-          "address": "Powstańców 48 Kraków",
-          "time": "13:40",
-          "date": "2026-11-13"
         }
       }
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-09T22:14:16.530Z",
+    "fetched_at": "2026-12-10T23:55:05.270Z",
     "result": {
       "rows": [
         {
@@ -411,9 +399,9 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2540.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2541.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Wed, 09 Dec 2026 14:10:40 GMT",
+      "last_modified": "Thu, 10 Dec 2026 14:14:47 GMT",
       "total_records": 10395,
       "records": [
         {
@@ -500,8 +488,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-09",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2538.txt"
+      "discovered_at": "2026-12-10",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2540.txt"
     }
   }
 }
