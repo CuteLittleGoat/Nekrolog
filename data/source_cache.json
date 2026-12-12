@@ -2,6 +2,18 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zofia-Warykiewicz-UGFQ9QHMZAA4": {
+          "place": "MSZA SWIĘTA ŻAŁOBNA odprawiona zostanie w poniedziałek 21 grudnia 2026 r. o godz. 11:30 na Cmentarzu w Podgórkach Tynieckich przy ul. Wielogórskiej 16 . po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
+          "address": "Wielogórska 16 Kraków",
+          "time": "11:30",
+          "date": "2026-12-21"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zenon-Milc-BUDDDD7T7TU3": {
+          "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie we wtorek 15 grudnia 2026 r. o godz. 11:00 w Kaplicy na Cmentarzu Podgórskim, po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku. o czym zawiadamia pogrążona w smutku RODZINA",
+          "address": "Wapienna Kraków",
+          "time": "11:00",
+          "date": "2026-12-15"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Irena-Trembecka-7KHJQ5451UW3": {
           "place": "Cmentarz Rakowicki",
           "address": "Rakowicka 26 Kraków",
@@ -180,7 +192,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-10T23:55:05.270Z",
+    "fetched_at": "2026-12-12T00:19:59.353Z",
     "result": {
       "rows": [
         {
@@ -294,6 +306,9 @@
   "borek_intencje_pogrzebowe": {
     "state": {
       "first_seen": {
+        "stefania pasek": "2026-12-12",
+        "wies aw piskorz": "2026-12-12",
+        "bronis awa warta": "2026-12-12",
         "jerzy maniecki": "2026-12-08",
         "irena laton": "2026-12-06",
         "stanis aw kuc": "2026-11-27",
@@ -399,10 +414,10 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2541.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2548.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Thu, 10 Dec 2026 14:14:47 GMT",
-      "total_records": 10395,
+      "last_modified": "Fri, 11 Dec 2026 10:05:09 GMT",
+      "total_records": 10397,
       "records": [
         {
           "IdGrobu": "14/124",
@@ -488,8 +503,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-10",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2540.txt"
+      "discovered_at": "2026-12-12",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2541.txt"
     }
   }
 }
