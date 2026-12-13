@@ -176,12 +176,6 @@
           "time": "10:20",
           "date": "2026-11-20"
         },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Kazimierz-Suder-WA3AFSYJFFVM": {
-          "place": "Cmentarz Rakowicki",
-          "address": "Rakowicka 26 Kraków",
-          "time": "12:20",
-          "date": "2026-11-18"
-        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Ryszard-Kursa-1XXMX8TL9VXS": {
           "place": "Cmentarz Rakowicki",
           "address": "Rakowicka 26 Kraków",
@@ -192,7 +186,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-12T22:59:29.449Z",
+    "fetched_at": "2026-12-13T22:43:37.793Z",
     "result": {
       "rows": [
         {
