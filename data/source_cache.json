@@ -8,6 +8,12 @@
           "time": "11:30",
           "date": "2026-12-21"
         },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Andrzej-Oramus-4CXM555RNLKP": {
+          "place": "Cmentarz Batowice (Kaplica Reduta)",
+          "address": "Powstańców 48 Kraków",
+          "time": "12:20",
+          "date": "2026-12-18"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zenon-Milc-BUDDDD7T7TU3": {
           "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie we wtorek 15 grudnia 2026 r. o godz. 11:00 w Kaplicy na Cmentarzu Podgórskim, po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku. o czym zawiadamia pogrążona w smutku RODZINA",
           "address": "Wapienna Kraków",
@@ -175,18 +181,12 @@
           "address": "Powstańców 48 Kraków",
           "time": "10:20",
           "date": "2026-11-20"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Ryszard-Kursa-1XXMX8TL9VXS": {
-          "place": "Cmentarz Rakowicki",
-          "address": "Rakowicka 26 Kraków",
-          "time": "10:20",
-          "date": "2026-11-18"
         }
       }
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-13T22:43:37.793Z",
+    "fetched_at": "2026-12-15T03:24:39.529Z",
     "result": {
       "rows": [
         {
@@ -408,9 +408,9 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2548.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2549.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Fri, 11 Dec 2026 10:05:09 GMT",
+      "last_modified": "Mon, 14 Dec 2026 14:01:44 GMT",
       "total_records": 10397,
       "records": [
         {
@@ -497,8 +497,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-12",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2541.txt"
+      "discovered_at": "2026-12-15",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2548.txt"
     }
   }
 }
