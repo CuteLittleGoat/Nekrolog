@@ -2,6 +2,12 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Wieslaw-Manczak-IB1YPX3C52MN": {
+          "place": "MASZA ŚWIĘTA ŻAŁOBNA odprawiona zostanie we wtorek 22 grudnia 2026 r. o godz. 11:00 w Kaplicy na Cmentarzu Podgórskim.",
+          "address": "Wapienna 13 Kraków",
+          "time": "11:00",
+          "date": "2026-12-22"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zofia-Warykiewicz-UGFQ9QHMZAA4": {
           "place": "MSZA SWIĘTA ŻAŁOBNA odprawiona zostanie w poniedziałek 21 grudnia 2026 r. o godz. 11:30 na Cmentarzu w Podgórkach Tynieckich przy ul. Wielogórskiej 16 . po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
           "address": "Wielogórska 16 Kraków",
@@ -13,6 +19,18 @@
           "address": "Powstańców 48 Kraków",
           "time": "12:20",
           "date": "2026-12-18"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Roman--Halas-R2PPIO2P0EFK": {
+          "place": "Parafia p.w. św. Józefa",
+          "address": "ul. Rynek 26 Kalwaria Zebrzydowska",
+          "time": "10:00",
+          "date": "2026-12-18"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Kazimierz-Baran-M9TQBWJWWDI9": {
+          "place": "Kościół Wniebowzięcia NMP",
+          "address": "Grabie 32 Węgrzce Wielkie",
+          "time": "14:00",
+          "date": "2026-12-17"
         },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zenon-Milc-BUDDDD7T7TU3": {
           "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie we wtorek 15 grudnia 2026 r. o godz. 11:00 w Kaplicy na Cmentarzu Podgórskim, po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku. o czym zawiadamia pogrążona w smutku RODZINA",
@@ -186,7 +204,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-15T03:24:39.529Z",
+    "fetched_at": "2026-12-16T02:53:04.567Z",
     "result": {
       "rows": [
         {
@@ -300,6 +318,7 @@
   "borek_intencje_pogrzebowe": {
     "state": {
       "first_seen": {
+        "zenon milc": "2026-12-16",
         "stefania pasek": "2026-12-12",
         "wies aw piskorz": "2026-12-12",
         "bronis awa warta": "2026-12-12",
