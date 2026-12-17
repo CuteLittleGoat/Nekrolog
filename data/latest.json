@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-17T14:05:30.302Z",
-  "updated_at": "2026-12-17T14:05:30.302Z",
+  "generated_at": "2026-12-17T22:43:22.074Z",
+  "updated_at": "2026-12-17T22:43:22.074Z",
   "window": {
     "today": "2026-12-17",
     "death_from": "2026-12-10",
@@ -15782,7 +15782,7 @@
       "source_id": "jozef_ogloszenia",
       "source_name": "Parafia św. Józefa (Podgórze) – Ogłoszenia",
       "url": "https://jozef.diecezja.pl/ogloszenia-parafialne/",
-      "error": "Brak rekordów w 16 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
+      "error": "Brak rekordów w 17 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
     }
   ],
   "source_warnings": [],
@@ -15808,7 +15808,7 @@
       "source_name": "PUK Kraków – Pożegnaliśmy",
       "url": "https://www.puk.krakow.pl/pozegnalismy/",
       "http_status": 200,
-      "detail_pages": 1,
+      "detail_pages": 0,
       "accepted_rows": 62,
       "parser_status": "ok",
       "rows": 62,
@@ -15889,8 +15889,6 @@
       "historical_skipped": 0,
       "accepted_rows": 1,
       "parser_status": "ok",
-      "cached": true,
-      "cached_at": "2026-12-17T00:50:26.534Z",
       "rows": 1,
       "empty_streak": 0,
       "fail_streak": 0,
@@ -15924,7 +15922,7 @@
       "accepted_rows": 0,
       "parser_status": "empty",
       "rows": 0,
-      "empty_streak": 16,
+      "empty_streak": 17,
       "fail_streak": 0,
       "blocked_since": null,
       "error": null
@@ -16155,7 +16153,7 @@
       "error": null
     }
   ],
-  "refresh_error": "Parafia św. Józefa (Podgórze) – Ogłoszenia: Brak rekordów w 16 kolejnych przebiegach — prawdopodobna zmiana struktury strony",
+  "refresh_error": "Parafia św. Józefa (Podgórze) – Ogłoszenia: Brak rekordów w 17 kolejnych przebiegach — prawdopodobna zmiana struktury strony",
   "refresh_warning": null,
   "writer_name": "scripts/refresh_static.mjs",
   "writer_version": "static-2"
