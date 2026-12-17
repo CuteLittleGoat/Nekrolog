@@ -170,41 +170,23 @@
           "time": "14:00",
           "date": "2026-11-23"
         },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Skos-UW66W50F8PMS": {
-          "place": "Cmentarz Podgórski",
-          "address": "Wapienna 13 Kraków",
-          "time": "12:00",
-          "date": "2026-11-23"
-        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Lipowska-CKCT1GOOSPT9": {
           "place": "Cmentarz Rakowicki",
           "address": "Rakowicka 26 Kraków",
           "time": "11:40",
           "date": "2026-11-23"
         },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Irena-Szczerbinska-1CUB5HO3C6AY": {
-          "place": "cm. Salwator",
-          "address": null,
-          "time": "13:00",
-          "date": "2026-11-20"
-        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Barwacz-UNAF0SQ8GIMQ": {
           "place": "cm. Salwator",
           "address": null,
           "time": "12:00",
-          "date": "2026-11-20"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Stanislaw-Popardowski-44GGICVNGCE5": {
-          "place": "Cmentarz Batowice (Kaplica Powstańców)",
-          "address": "Powstańców 48 Kraków",
-          "time": "10:20",
           "date": "2026-11-20"
         }
       }
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-16T02:53:04.567Z",
+    "fetched_at": "2026-12-17T00:50:26.534Z",
     "result": {
       "rows": [
         {

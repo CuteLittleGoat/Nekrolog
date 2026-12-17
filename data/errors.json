@@ -1,31 +1,11 @@
 {
-  "generated_at": "2026-12-16T17:52:44.895Z",
+  "generated_at": "2026-12-17T00:50:56.314Z",
   "errors": [
-    {
-      "source_id": "zck_funerals",
-      "source_name": "ZCK Kraków – Porządek pogrzebów",
-      "url": "https://www.zck-krakow.pl/funerals",
-      "error": "HTTP 502 (prób: 3)"
-    },
     {
       "source_id": "jozef_ogloszenia",
       "source_name": "Parafia św. Józefa (Podgórze) – Ogłoszenia",
       "url": "https://jozef.diecezja.pl/ogloszenia-parafialne/",
-      "error": "Brak rekordów w 14 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
-    },
-    {
-      "source_id": "zacisze_ogloszenia",
-      "source_name": "Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia",
-      "url": "https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/",
-      "fail_streak": 3,
-      "error": "HTTP 200 — strona weryfikacji anty-botowej („One moment, please...”) (prób: 1) — 3 nieudane odczyty z rzędu (strona weryfikacji anty-botowej zamiast treści), źródło wymaga sprawdzenia"
-    },
-    {
-      "source_id": "zacisze_intencje",
-      "source_name": "Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Intencje mszalne",
-      "url": "https://www.kalinowski.malopolska.pl/ogloszenia-parafialne-2/intencje/",
-      "fail_streak": 3,
-      "error": "HTTP 200 — strona weryfikacji anty-botowej („One moment, please...”) (prób: 1) — 3 nieudane odczyty z rzędu (strona weryfikacji anty-botowej zamiast treści), źródło wymaga sprawdzenia"
+      "error": "Brak rekordów w 15 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
     }
   ],
   "warnings": []
