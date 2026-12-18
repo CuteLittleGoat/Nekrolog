@@ -1,11 +1,11 @@
 {
-  "generated_at": "2026-12-17T22:43:22.601Z",
+  "generated_at": "2026-12-18T13:44:13.133Z",
   "errors": [
     {
       "source_id": "jozef_ogloszenia",
       "source_name": "Parafia św. Józefa (Podgórze) – Ogłoszenia",
       "url": "https://jozef.diecezja.pl/ogloszenia-parafialne/",
-      "error": "Brak rekordów w 17 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
+      "error": "Brak rekordów w 18 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
     }
   ],
   "warnings": []

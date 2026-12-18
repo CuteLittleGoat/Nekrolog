@@ -2,11 +2,29 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Eugeniusz-Erasik-L5BXKEE1QWPV": {
+          "place": "MSZA ŚWIĘTA ŻAŁOBNA odprawiona zostanie w poniedziałek 28 grudnia o godz. 13:00 w Kaplicy na Cmentarzu Rakowickim, po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku, o czym zawiadamia pogrążona w głębokim smutku CÓRKA, SYN I RODZINA.",
+          "address": "Rakowicka 26 Kraków",
+          "time": "13:00",
+          "date": "2026-12-28"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Wieslaw-Manczak-IB1YPX3C52MN": {
           "place": "MASZA ŚWIĘTA ŻAŁOBNA odprawiona zostanie we wtorek 22 grudnia 2026 r. o godz. 11:00 w Kaplicy na Cmentarzu Podgórskim.",
           "address": "Wapienna 13 Kraków",
           "time": "11:00",
           "date": "2026-12-22"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Maria-Boron-GK3YF9O5CHNT": {
+          "place": "cmentarz paraf. Skała",
+          "address": "Rzeźnicza Skała",
+          "time": "13:00",
+          "date": "2026-12-21"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Rajmund-Bilski-EG4CXM7ENL4B": {
+          "place": "Kaplica Cmentarz Podgórski",
+          "address": "Wapienna 13 Kraków",
+          "time": "12:00",
+          "date": "2026-12-21"
         },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zofia-Warykiewicz-UGFQ9QHMZAA4": {
           "place": "MSZA SWIĘTA ŻAŁOBNA odprawiona zostanie w poniedziałek 21 grudnia 2026 r. o godz. 11:30 na Cmentarzu w Podgórkach Tynieckich przy ul. Wielogórskiej 16 . po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
@@ -175,18 +193,6 @@
           "address": null,
           "time": "14:00",
           "date": "2026-11-23"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Lipowska-CKCT1GOOSPT9": {
-          "place": "Cmentarz Rakowicki",
-          "address": "Rakowicka 26 Kraków",
-          "time": "11:40",
-          "date": "2026-11-23"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Barbara-Barwacz-UNAF0SQ8GIMQ": {
-          "place": "cm. Salwator",
-          "address": null,
-          "time": "12:00",
-          "date": "2026-11-20"
         }
       }
     }
@@ -306,6 +312,7 @@
   "borek_intencje_pogrzebowe": {
     "state": {
       "first_seen": {
+        "andrzej kuflik": "2026-12-18",
         "zenon milc": "2026-12-16",
         "stefania pasek": "2026-12-12",
         "wies aw piskorz": "2026-12-12",
@@ -415,10 +422,10 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2549.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2553.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Mon, 14 Dec 2026 14:01:44 GMT",
-      "total_records": 10397,
+      "last_modified": "Fri, 18 Dec 2026 08:08:48 GMT",
+      "total_records": 10399,
       "records": [
         {
           "IdGrobu": "14/124",
@@ -504,8 +511,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-15",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2548.txt"
+      "discovered_at": "2026-12-18",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2549.txt"
     }
   }
 }
