@@ -176,23 +176,11 @@
           "time": "11:00",
           "date": "2026-11-25"
         },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Franciszek-Matlak-JPE57R6SPX3E": {
-          "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie 24 listopada 2026 r. o godz. 12:00 w Kościele M.B Królowej Polski przy ul. Zamiejskiej 6.",
-          "address": "ul. Lubostroń Kraków",
-          "time": "12:00",
-          "date": "2026-11-24"
-        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Dorota-Kalafarska-X6UESNRRS9IM": {
           "place": "Cmentarz Podgórski",
           "address": "Wapienna 13 Kraków",
           "time": "10:00",
           "date": "2026-11-24"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Bogumila-Rzehak-K7XE45CYFWOY": {
-          "place": "cm. Salwator",
-          "address": null,
-          "time": "14:00",
-          "date": "2026-11-23"
         }
       }
     }
