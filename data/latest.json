@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-20T13:08:31.263Z",
-  "updated_at": "2026-12-20T13:08:31.263Z",
+  "generated_at": "2026-12-20T22:13:52.169Z",
+  "updated_at": "2026-12-20T22:13:52.169Z",
   "window": {
     "today": "2026-12-20",
     "death_from": "2026-12-13",
@@ -15951,7 +15951,7 @@
       "source_id": "jozef_ogloszenia",
       "source_name": "Parafia św. Józefa (Podgórze) – Ogłoszenia",
       "url": "https://jozef.diecezja.pl/ogloszenia-parafialne/",
-      "error": "Brak rekordów w 22 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
+      "error": "Brak rekordów w 23 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
     }
   ],
   "source_warnings": [],
@@ -16058,8 +16058,6 @@
       "historical_skipped": 0,
       "accepted_rows": 1,
       "parser_status": "ok",
-      "cached": true,
-      "cached_at": "2026-12-19T21:58:16.377Z",
       "rows": 1,
       "empty_streak": 0,
       "fail_streak": 0,
@@ -16093,7 +16091,7 @@
       "accepted_rows": 0,
       "parser_status": "empty",
       "rows": 0,
-      "empty_streak": 22,
+      "empty_streak": 23,
       "fail_streak": 0,
       "blocked_since": null,
       "error": null
@@ -16324,7 +16322,7 @@
       "error": null
     }
   ],
-  "refresh_error": "Parafia św. Józefa (Podgórze) – Ogłoszenia: Brak rekordów w 22 kolejnych przebiegach — prawdopodobna zmiana struktury strony",
+  "refresh_error": "Parafia św. Józefa (Podgórze) – Ogłoszenia: Brak rekordów w 23 kolejnych przebiegach — prawdopodobna zmiana struktury strony",
   "refresh_warning": null,
   "writer_name": "scripts/refresh_static.mjs",
   "writer_version": "static-2"
