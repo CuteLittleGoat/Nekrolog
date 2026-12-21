@@ -2,6 +2,12 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Helena-Spiewla-VGBOSYQEY0G3": {
+          "place": "Cmentarz Batowice (Kaplica Powstańców)",
+          "address": "Powstańców 48 Kraków",
+          "time": "11:40",
+          "date": "2026-12-29"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Eugeniusz-Erasik-L5BXKEE1QWPV": {
           "place": "MSZA ŚWIĘTA ŻAŁOBNA odprawiona zostanie w poniedziałek 28 grudnia o godz. 13:00 w Kaplicy na Cmentarzu Rakowickim, po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku, o czym zawiadamia pogrążona w głębokim smutku CÓRKA, SYN I RODZINA.",
           "address": "Rakowicka 26 Kraków",
@@ -146,12 +152,6 @@
           "time": "11:30",
           "date": "2026-11-30"
         },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Michalina-Polechonska-HO1GS23MRKYA": {
-          "place": "Cmentarz Rakowicki",
-          "address": "Rakowicka 26 Kraków",
-          "time": "13:00",
-          "date": "2026-11-27"
-        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Jan-Cwiek-38RZZZO93VG2": {
           "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie w piątek 27 listopada 2026 r. o godz. 13:00 w Kaplicy na Cmentarzu w Borku Fałęckim przy ul. Zawiłej. Po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
           "address": "Zawiła Kraków",
@@ -169,18 +169,6 @@
           "address": "Powstańców 48 Kraków",
           "time": "13:40",
           "date": "2026-11-26"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Tadeusz-Szynal-80TUTHOPUEPU": {
-          "place": "Cmentarz Batowice (Kaplica Powstańców)",
-          "address": "Powstańców 48 Kraków",
-          "time": "11:00",
-          "date": "2026-11-25"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Dorota-Kalafarska-X6UESNRRS9IM": {
-          "place": "Cmentarz Podgórski",
-          "address": "Wapienna 13 Kraków",
-          "time": "10:00",
-          "date": "2026-11-24"
         }
       }
     }
