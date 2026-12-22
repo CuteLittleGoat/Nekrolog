@@ -1,12 +1,47 @@
 {
-  "generated_at": "2026-12-21T16:45:29.942Z",
+  "generated_at": "2026-12-22T01:19:00.728Z",
   "errors": [
+    {
+      "source_id": "puk_pozegnalismy",
+      "source_name": "PUK Kraków – Pożegnaliśmy",
+      "url": "https://www.puk.krakow.pl/pozegnalismy/",
+      "error": "HTTP 500 (prób: 3)"
+    },
     {
       "source_id": "jozef_ogloszenia",
       "source_name": "Parafia św. Józefa (Podgórze) – Ogłoszenia",
       "url": "https://jozef.diecezja.pl/ogloszenia-parafialne/",
-      "error": "Brak rekordów w 24 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
+      "error": "Brak rekordów w 25 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
     }
   ],
-  "warnings": []
+  "warnings": [
+    {
+      "source_id": "lourdes_ogloszenia",
+      "source_name": "Parafia NMP z Lourdes – Ogłoszenia",
+      "url": "https://misjonarska.pl/category/ogoszenia/",
+      "fail_streak": 1,
+      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
+    },
+    {
+      "source_id": "zacisze_ogloszenia",
+      "source_name": "Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia",
+      "url": "https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/",
+      "fail_streak": 1,
+      "error": "HTTP 200 — strona weryfikacji anty-botowej („One moment, please...”) (prób: 1) — strona weryfikacji anty-botowej zamiast treści (1 z 2 przed eskalacją do błędu)"
+    },
+    {
+      "source_id": "skotniki_intencje",
+      "source_name": "Parafia MB Różańcowej (Skotniki) – Intencje mszalne",
+      "url": "http://parafiaskotniki.pl/category/intencje-mszy-sw/",
+      "fail_streak": 1,
+      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
+    },
+    {
+      "source_id": "zacisze_intencje",
+      "source_name": "Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Intencje mszalne",
+      "url": "https://www.kalinowski.malopolska.pl/ogloszenia-parafialne-2/intencje/",
+      "fail_streak": 1,
+      "error": "HTTP 200 — strona weryfikacji anty-botowej („One moment, please...”) (prób: 1) — strona weryfikacji anty-botowej zamiast treści (1 z 2 przed eskalacją do błędu)"
+    }
+  ]
 }
