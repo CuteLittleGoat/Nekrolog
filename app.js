@@ -13,6 +13,9 @@ const FALLBACK_PHRASES = [
 ];
 
 const STALE_SNAPSHOT_HOURS = 26;
+// Ile wpisów pokazują listy zwijane („Ostatnie zgony / wzmianki”, „Najbliższe pogrzeby”),
+// zanim użytkownik je rozwinie.
+const COLLAPSED_ROWS = 5;
 const UNSAFE_URL_SCHEME = /^(javascript|data|vbscript|file):/i;
 
 function el(id) {
@@ -109,7 +112,7 @@ function renderFacts(row, type) {
   return facts.join("");
 }
 
-function renderList(id, rows, type, phraseVariants, emptyText = "Brak wpisów w oknie czasowym.") {
+function renderList(id, rows, type, phraseVariants, { emptyText = "Brak wpisów w oknie czasowym.", collapsedRows = Infinity } = {}) {
   const container = el(id);
   if (!container) return;
 
@@ -118,7 +121,7 @@ function renderList(id, rows, type, phraseVariants, emptyText = "Brak wpisów w 
     return;
   }
 
-  container.innerHTML = rows.map((row) => {
+  const items = rows.map((row) => {
     const name = row?.name || row?.full_name || "(brak nazwiska)";
     const isHit = isHitRow(row, phraseVariants);
     const classes = compact(["item", isHit ? "hit" : ""]);
@@ -133,7 +136,32 @@ function renderList(id, rows, type, phraseVariants, emptyText = "Brak wpisów w 
         ${row?.url ? `<div class="source-row">${externalLink(row.url, "Otwórz źródło")}</div>` : ""}
       </div>
     `;
-  }).join("");
+  });
+
+  if (items.length <= collapsedRows) {
+    container.innerHTML = items.join("");
+    return;
+  }
+
+  const restId = `${id}Rest`;
+  container.innerHTML = `
+    ${items.slice(0, collapsedRows).join("")}
+    <div id="${restId}" class="listRest" hidden>${items.slice(collapsedRows).join("")}</div>
+    <button type="button" class="toggle" aria-controls="${restId}"></button>
+  `;
+  const rest = el(restId);
+  const button = container.querySelector(".toggle");
+  const update = () => {
+    button.textContent = rest.hidden ? `Rozwiń (pozostałe: ${items.length - collapsedRows})` : "Zwiń";
+    button.setAttribute("aria-expanded", String(!rest.hidden));
+  };
+  button.addEventListener("click", () => {
+    rest.hidden = !rest.hidden;
+    update();
+    // Zwinięcie długiej listy skraca stronę — przycisk nie może uciec z widoku.
+    if (rest.hidden) button.scrollIntoView({ block: "center" });
+  });
+  update();
 }
 
 function renderSources(sources) {
@@ -162,7 +190,8 @@ function renderSources(sources) {
 
 // Trafienia pokazujemy niezależnie od okien czasowych: wpis o monitorowanej osobie
 // sprzed miesiąca (np. Podwawelskie publikuje z opóźnieniem) ma być widoczny tak samo
-// jak dzisiejszy.
+// jak dzisiejszy. Status liczymy z danych, nie z wyświetlonych list — zwinięcie sekcji
+// nie ma na niego wpływu.
 function renderHelenaStatus(snap, matches, phraseVariants) {
   const node = el("helenaStatus");
   if (!node) return;
@@ -269,6 +298,7 @@ function renderStatus(snap, job, errors, matches) {
         d.challenge ? "strona weryfikacji anty-botowej zamiast treści" : "",
         d.relocated && d.document_url ? `nowy adres z menu: ${d.document_url}` : "",
         d.data_url_discovered && d.data_url ? `nowy plik ewidencji: ${d.data_url}` : "",
+        d.second_pass ? "odczyt w drugim podejściu" : "",
         d.error ? `BŁĄD: ${d.error}` : ""
       ];
       logLines.push(`- ${compact(parts).join(" | ")}`);
@@ -308,9 +338,9 @@ async function loadAll() {
   const matches = (snap?.matches || snap?.payload?.matches || snap?.data?.matches || allRows.filter((r) => isHitRow(r, phraseVariants)));
   const sources = snap?.sources || snap?.payload?.sources || snap?.data?.sources || cfg?.sources || [];
 
-  renderList("matches", matches, "match", phraseVariants, "Brak wpisów pasujących do monitorowanych fraz.");
-  renderList("deaths", deaths, "death", phraseVariants);
-  renderList("funerals", funerals, "funeral", phraseVariants);
+  renderList("matches", matches, "match", phraseVariants, { emptyText: "Brak wpisów pasujących do monitorowanych fraz." });
+  renderList("deaths", deaths, "death", phraseVariants, { collapsedRows: COLLAPSED_ROWS });
+  renderList("funerals", funerals, "funeral", phraseVariants, { collapsedRows: COLLAPSED_ROWS });
   // Bez tego rozróżnienia sekcja bez żadnego zasilania wyglądałaby identycznie jak
   // tydzień bez intencji w oknie — a to dwie różne informacje dla czytającego.
   // Lista musi odpowiadać INTENTION_SOURCE_TYPES w scripts/nekrolog_core.mjs. Ogłoszenia
@@ -321,8 +351,8 @@ async function loadAll() {
   const intentionsEmptyText = hasIntentionSource
     ? "Brak intencji w oknie czasowym."
     : "Brak źródła intencji — żadne źródło intencji mszalnych nie jest włączone. Sekcja pozostanie pusta do czasu włączenia źródła.";
-  renderList("intentions", intentions, "intention", phraseVariants, intentionsEmptyText);
-  renderList("graves", graves, "grave", phraseVariants, "Brak grobów monitorowanych nazwisk w dostępnych ewidencjach.");
+  renderList("intentions", intentions, "intention", phraseVariants, { emptyText: intentionsEmptyText });
+  renderList("graves", graves, "grave", phraseVariants, { emptyText: "Brak grobów monitorowanych nazwisk w dostępnych ewidencjach." });
   renderSources(sources);
   renderHelenaStatus(snap, matches, phraseVariants);
   renderStatus(snap, job, errors, matches);
