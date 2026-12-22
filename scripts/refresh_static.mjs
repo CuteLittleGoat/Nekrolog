@@ -17,6 +17,7 @@ import {
   isBlockedByAntiBot,
   isConfirmedEmpty,
   isTransientNetworkFailure,
+  deservesSecondPass,
   classifySourceOutcome,
   isPriorityHit,
   deathWindowDate,
@@ -47,6 +48,11 @@ const BLOCK_TOLERANCE_DAYS = 14;
 // Dwa przebiegi dziennie => próg 2 daje około pół doby tolerancji: chwilowa awaria
 // sieci przechodzi bez degradacji statusu, trwała utrata źródła nie.
 const NETWORK_FAIL_ALERT = 2;
+// Drugie podejście do źródeł, które nie odpowiedziały albo zwróciły 5xx: po odczycie
+// wszystkich pozostałych i po krótkiej przerwie. Budżet ogranicza rozpoczynanie kolejnych
+// prób, żeby rozległa awaria sieci nie zagroziła limitowi timeout-minutes workflow.
+const SECOND_PASS_DELAY_MS = 30000;
+const SECOND_PASS_BUDGET_MS = 240000;
 
 async function readJson(path, fallback) { try { return JSON.parse(await readFile(path, 'utf8')); } catch { return fallback; } }
 async function writeJson(path, data) { await writeFile(path, JSON.stringify(data, null, 2) + '\n', 'utf8'); }
@@ -94,6 +100,36 @@ function updateSourceHealth(previous, source, parsed) {
   };
 }
 
+// Wyjątek w jednym parserze nie może kasować całego przebiegu — wcześniej
+// przerywał pętlę i latest.json nie był w ogóle zapisywany.
+async function readSource(source, cacheEntry) {
+  try {
+    return await parseSource(source, { state: cacheEntry?.state ?? null });
+  } catch (error) {
+    return { rows: [], error: `wyjątek parsera: ${String(error?.message || error)}`, diagnostics: { parser_status: 'exception' } };
+  }
+}
+
+// Odczyt wszystkich źródeł, a na końcu drugie podejście do tych, które zawiodły przejściowo.
+async function readSources(sources, previousCache) {
+  const results = new Map();
+  for (const s of sources) {
+    const cacheEntry = previousCache?.[s.id] || null;
+    results.set(s.id, reuseCachedResult(s, cacheEntry) || await readSource(s, cacheEntry));
+  }
+
+  const failed = sources.filter((s) => deservesSecondPass(results.get(s.id)));
+  if (!failed.length) return results;
+  await new Promise((resolve) => setTimeout(resolve, SECOND_PASS_DELAY_MS));
+  const deadline = Date.now() + SECOND_PASS_BUDGET_MS;
+  for (const s of failed) {
+    if (Date.now() >= deadline) break;
+    const parsed = await readSource(s, previousCache?.[s.id] || null);
+    results.set(s.id, { ...parsed, diagnostics: { ...(parsed.diagnostics || {}), second_pass: true } });
+  }
+  return results;
+}
+
 async function main() {
   await mkdir('config', { recursive: true });
   await mkdir('data', { recursive: true });
@@ -127,18 +163,10 @@ async function main() {
     let sourcesHealthy = 0;
     let sourcesBlocked = 0;
 
+    const results = await readSources(enabled, previousCache);
     for (const s of enabled) {
-      // Wyjątek w jednym parserze nie może kasować całego przebiegu — wcześniej
-      // przerywał pętlę i latest.json nie był w ogóle zapisywany.
       const cacheEntry = previousCache?.[s.id] || null;
-      let parsed = reuseCachedResult(s, cacheEntry);
-      if (!parsed) {
-        try {
-          parsed = await parseSource(s, { state: cacheEntry?.state ?? null });
-        } catch (error) {
-          parsed = { rows: [], error: `wyjątek parsera: ${String(error?.message || error)}`, diagnostics: { parser_status: 'exception' } };
-        }
-      }
+      const parsed = results.get(s.id);
       const nextEntry = nextSourceCacheEntry(s, cacheEntry, parsed);
       if (nextEntry) sourceCache[s.id] = nextEntry;
 

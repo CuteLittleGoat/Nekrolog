@@ -8,7 +8,7 @@ import fs from 'node:fs/promises';
 import {
   mergeRequiredSources, parseParishSource, parseEparafiaIntencjePogrzebowe, parseEparafiaEwidencjaGrobow,
   parseLooseDate, extractDeathNames, cleanIntentionText, applyFirstSeen, PARISH_PROFILES,
-  classifySourceOutcome, parishRelocationCandidate, ewidencjaDataUrlsFromPage, isAllowedEwidencjaUrl
+  classifySourceOutcome, deservesSecondPass, parseAnnouncementDate, parishRelocationCandidate, ewidencjaDataUrlsFromPage, isAllowedEwidencjaUrl
 } from '../scripts/nekrolog_core.mjs';
 
 const fixture = (name) => fs.readFile(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -517,4 +517,40 @@ test('Borek: ręczna zmiana data_url w konfiguracji wygrywa z odnalezionym adres
   await parseEparafiaEwidencjaGrobow({ ...borekAt(manual), list_url: null }, { session, state, referenceIso: REF });
   assert.equal(session.calls[0].url, manual);
   assert.equal(session.calls[0].headers['if-modified-since'], undefined);
+});
+
+test('św. Józefa: literówki w nagłówku tygodnia nie są zmianą struktury strony', async () => {
+  // Dosłowny nagłówek z 2026-12-22 — przez urwany rok źródło było „puste” 25 przebiegów z rzędu.
+  assert.equal(parseAnnouncementDate('20 – 26 .12. 202', '2026-12-22'), '2026-12-20');
+  assert.equal(parseAnnouncementDate('20 – 26 .12. 2026', '2026-12-22'), '2026-12-20');
+  assert.equal(parseAnnouncementDate('25 – 31.10. 2026', REF), '2026-10-25');
+  assert.equal(parseAnnouncementDate('27 – 2.01', '2026-12-28'), '2026-12-27');
+  assert.equal(parseAnnouncementDate('27.12 – 2.01', '2027-01-02'), '2026-12-27');
+  assert.equal(parseAnnouncementDate('5 naszych spraw', REF), null);
+
+  const page = (body) => async () => ({ ok: true, status: 200, text: `<html><body><p>Ogłoszenia parafialne</p><p>Ogłoszenia parafialne 20 – 26 .12. 202</p>${body}</body></html>` });
+  const pusty = await parseParishSource(SOURCES.jozef_ogloszenia, { fetcher: page('<p>Zapraszamy na Pasterkę.</p>'), referenceIso: '2026-12-22' });
+  assert.equal(pusty.diagnostics.parser_status, 'empty_confirmed');
+  const lista = await parseParishSource(SOURCES.jozef_ogloszenia, { fetcher: page('<p>W minionym tygodniu pożegnaliśmy: Ś.p Jana Kowalskiego z ul. Przykładowej</p>'), referenceIso: '2026-12-22' });
+  assert.deepEqual(lista.rows.map((r) => [r.name, r.date_reported]), [['Jana Kowalskiego', '2026-12-20']]);
+});
+
+test('Kliny Zacisze wyłączone — strony weryfikacji hostingu nie obchodzimy', async () => {
+  const config = JSON.parse(await fs.readFile(new URL('../config/sources.json', import.meta.url), 'utf8'));
+  const merged = Object.fromEntries(mergeRequiredSources(config.sources).map((s) => [s.id, s]));
+  for (const id of ['zacisze_ogloszenia', 'zacisze_intencje']) {
+    assert.equal(SOURCES[id].enabled, false);
+    assert.equal(merged[id].enabled, false);
+  }
+});
+
+test('drugie podejście: tylko brak odpowiedzi i 5xx, nigdy odmowa dostępu', () => {
+  const failed = (http_status, parser_status = 'http_error', extra = {}) => ({ rows: [], error: 'x', diagnostics: { http_status, parser_status, ...extra } });
+  assert.equal(deservesSecondPass(failed(0)), true);
+  assert.equal(deservesSecondPass(failed(500)), true);
+  assert.equal(deservesSecondPass(failed(403, 'blocked')), false);
+  assert.equal(deservesSecondPass(failed(200, 'blocked', { challenge: true })), false);
+  assert.equal(deservesSecondPass(failed(404)), false);
+  assert.equal(deservesSecondPass(failed(429)), false);
+  assert.equal(deservesSecondPass({ rows: [], error: null, diagnostics: { http_status: 200, parser_status: 'empty' } }), false);
 });

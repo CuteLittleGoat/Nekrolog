@@ -67,7 +67,10 @@ const REQUIRED_SOURCES = [
   { id:"dabie_odeszli", name:"Parafia św. Stanisława BM (Dąbie) – Odeszli do Pana", type:"parafia_ogloszenia", url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", enabled:true, distance_km:4.8, list_url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", ...DEFAULT_FLAGS },
   // Wpis z ogłoszeniami bywa zakładany od nowa (2026-11-15: /2026/03/… → /2026/11/…);
   // przy 404 parser odczytuje nowy adres z menu strony (PARISH_PROFILES.relocate).
-  { id:"zacisze_ogloszenia", name:"Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", enabled:true, distance_km:4.8, list_url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", ...DEFAULT_FLAGS },
+  // Oba źródła parafii wyłączone 2026-12-22: hosting coraz częściej odpowiada robotowi stroną
+  // weryfikacji „One moment, please...” (2026-11-27…29, 12-15…16, 12-22). Wyzwania nie
+  // obchodzimy, a w kodzie nie ma czego naprawić. Powrót: enabled:true tu i w config/sources.json.
+  { id:"zacisze_ogloszenia", name:"Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", enabled:false, distance_km:4.8, list_url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", ...DEFAULT_FLAGS },
   // Intencje mszalne za zmarłych — kategoria „potrzeby”. MB Saletyńskiej (1,4 km) nie ma
   // na liście: runnery GitHub Actions dostają tam Cloudflare Managed Challenge (sonda 2026-10-27).
   { id:"podwawelskie_intencje", name:"Parafia MB Fatimskiej (Os. Podwawelskie) – Intencje tygodnia", type:"parafia_intencje", url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", enabled:true, distance_km:0.4, list_url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", ...DEFAULT_FLAGS },
@@ -75,7 +78,7 @@ const REQUIRED_SOURCES = [
   { id:"plaszow_intencje", name:"Parafia NSPJ (Płaszów) – Intencje mszalne", type:"parafia_intencje", url:"https://www.krakow.sercanie.pl/parafia/intencje-mszy-sw", enabled:true, distance_km:4.2, list_url:"https://www.krakow.sercanie.pl/parafia/intencje-mszy-sw", ...DEFAULT_FLAGS },
   { id:"bronowickie_intencje", name:"Parafia św. Wojciecha (Os. Bronowickie) – Intencje mszalne", type:"parafia_intencje", url:"https://swwojciech.com/category/intencje-mszalne/", enabled:true, distance_km:4.5, list_url:"https://swwojciech.com/category/intencje-mszalne/", feed_url:"https://swwojciech.com/category/intencje-mszalne/feed/", ...DEFAULT_FLAGS },
   { id:"skotniki_intencje", name:"Parafia MB Różańcowej (Skotniki) – Intencje mszalne", type:"parafia_intencje", url:"http://parafiaskotniki.pl/category/intencje-mszy-sw/", enabled:true, distance_km:4.9, list_url:"http://parafiaskotniki.pl/category/intencje-mszy-sw/", feed_url:"http://parafiaskotniki.pl/category/intencje-mszy-sw/feed/", ...DEFAULT_FLAGS },
-  { id:"zacisze_intencje", name:"Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Intencje mszalne", type:"parafia_intencje", url:"https://www.kalinowski.malopolska.pl/ogloszenia-parafialne-2/intencje/", enabled:true, distance_km:4.8, list_url:"https://www.kalinowski.malopolska.pl/ogloszenia-parafialne-2/intencje/", ...DEFAULT_FLAGS },
+  { id:"zacisze_intencje", name:"Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Intencje mszalne", type:"parafia_intencje", url:"https://www.kalinowski.malopolska.pl/ogloszenia-parafialne-2/intencje/", enabled:false, distance_km:4.8, list_url:"https://www.kalinowski.malopolska.pl/ogloszenia-parafialne-2/intencje/", ...DEFAULT_FLAGS },
   // Lista zmarłych parafian z terminami mszy zamówionych po pogrzebie: daje jednocześnie
   // wzmiankę o zgonie i intencje. Podstrona roku jest wybierana ze strony listy.
   { id:"borek_intencje_pogrzebowe", name:"Parafia MB Zwycięskiej (Borek Fałęcki) – Intencje pogrzebowe", type:"eparafia_intencje_pogrzebowe", url:"https://zwycieska.eparafia.pl/intencje-pogrzebowe(3)", enabled:true, distance_km:4.6, list_url:"https://zwycieska.eparafia.pl/intencje-pogrzebowe(3)", ...DEFAULT_FLAGS },
@@ -959,6 +962,20 @@ function parseLooseDate(raw,referenceIso=todayIso()){
   m=t.match(/(?<!\d)(\d{1,2})\s+([a-ząćęłńóśźż]+)/u); if(m&&monthMap[m[2]]) return isoFromParts(inferYear(monthMap[m[2]],referenceIso),monthMap[m[2]],m[1]);
   return null;
 }
+// Nagłówek jednego ogłoszenia jest wpisywany ręcznie i miewa literówki: „20 – 26 .12. 202”
+// (spacja przed kropką, urwany rok; św. Józefa, 2026-12). Bez pełnego roku tydzień datujemy
+// względem dnia odczytu. Osobno od parseLooseDate, bo w nagłówkach dni intencji podobny
+// zapis bywa zakresem godzin.
+function parseAnnouncementDate(raw,referenceIso=todayIso()){
+  const t=clean(raw).replace(/\s*\.\s*/g,'.');
+  if(/(?<!\d)\d{4}(?!\d)/.test(t)) return parseLooseDate(raw,referenceIso)||parseLooseDate(t,referenceIso);
+  const m=t.match(/^(\d{1,2})(?:\.(\d{1,2}))?\.?\s*[-–—]\s*(\d{1,2})\.(\d{1,2})(?!\d)/u);
+  if(!m) return parseLooseDate(t,referenceIso);
+  // „27 – 3.01”: tydzień na przełomie miesięcy zaczyna się w miesiącu poprzednim.
+  const endMonth=Number(m[4]);
+  const month=m[2]?Number(m[2]):(Number(m[1])>Number(m[3])?(endMonth===1?12:endMonth-1):endMonth);
+  return isoFromParts(inferYear(month,referenceIso),month,m[1]);
+}
 
 // ── Listy zmarłych („W minionym tygodniu pożegnaliśmy: …”) ──
 const DEATH_LIST_TRIGGER=/(po[żz]egnali[śs]my|po[żz]egnamy|odesz[łl]a|odeszli|odszed[łl]|zmar[łl]a?\s+(?:nasz|nasza)\s+parafian)/iu;
@@ -1081,7 +1098,7 @@ function extractIntentions(lines,referenceIso){
 //         'first_seen'  — lista bez dat; datą zgłoszenia jest pierwszy odczyt wpisu.
 const PARISH_PROFILES={
   podwawelskie_ogloszenia:{fetch:'page',deaths:true,dates:'headings',heading:/^(\d{1,2}\.\d{1,2}\.\d{4})\s*[-–]\s/},
-  jozef_ogloszenia:{fetch:'page',deaths:true,dates:'document',docDate:/^Ogłoszenia parafialne\s+(\d.*\d{4})/i},
+  jozef_ogloszenia:{fetch:'page',deaths:true,dates:'document',docDate:/^Ogłoszenia parafialne\s+(\d.*)$/i},
   wola_duchacka_ogloszenia:{fetch:'page',deaths:true,dates:'headings',heading:/Niedziela[^,]*,\s*(\d{1,2}\.\d{1,2}\.\d{4})/i},
   lourdes_ogloszenia:{fetch:'feed',items:3,deaths:true,dates:'document'},
   borek_ogloszenia:{fetch:'latest_link',link:/\/ogloszenia-[a-z0-9-]*\d{1,2}-\d{1,2}-\d{4}$/i,pages:2,deaths:true,dates:'document',docDate:/^Ogłoszenia\s*[-–]\s*.*?(\d{1,2}\.\d{1,2}\.\d{4})/i},
@@ -1196,7 +1213,7 @@ function parishRowsFromDocument(doc,source,profile,referenceIso){
       headingDates=lines.map(l=>{const m=l.match(profile.heading); if(m){ const d=parseLooseDate(m[1],referenceIso); if(d){ current=d; structure+=1; } } return current;});
     }else if(profile.dates==='document'){
       const hit=profile.docDate?lines.map(l=>l.match(profile.docDate)).find(Boolean):null;
-      docDate=(hit?parseLooseDate(hit[1],referenceIso):null)||docDate;
+      docDate=(hit?parseAnnouncementDate(hit[1],referenceIso):null)||docDate;
       if(docDate) structure+=1;
     }
     const found=findDeathListNames(lines,{stopAt:profile.stopAt||null});
@@ -1565,6 +1582,16 @@ const isTransientNetworkFailure=(parsed)=>{
   return d.parser_status==='http_error'&&Number(d.http_status||0)===0;
 };
 
+// Czy źródło odczytać ponownie na końcu przebiegu: brak odpowiedzi HTTP albo błąd po stronie
+// serwera (5xx). Ponowienia w fetchText mieszczą się w kilkunastu sekundach, a krótka awaria
+// hosta trwa zwykle dłużej. Odmowa dostępu (403, strona weryfikacji) i 429 są ostateczne —
+// nie ponawiamy ich.
+const deservesSecondPass=(parsed)=>{
+  if(!parsed?.error||isBlockedByAntiBot(parsed)) return false;
+  const d=parsed.diagnostics||{};
+  return d.parser_status==='http_error'&&(Number(d.http_status||0)===0||Number(d.http_status)>=500);
+};
+
 const daysBetween=(iso,now=Date.now())=>{
   const t=Date.parse(iso||'');
   if(!Number.isFinite(t)) return 0;
@@ -1671,11 +1698,11 @@ export {
   parseSwJadwigaPogrzebowe,parseSwJadwigaPogrzeboweHtml,parseGenericHtml,parseSource,
   buildMatchHaystack,rowMatchesPhrases,isIntentionLikeSource,isIntentionLikeRow,isEligibleDeathRow,
   mergeRequiredSources,mergeDuplicateRows,dedupeKeyForRow,resolveJobOutcome,buildFallbackSummaryForHelena,isMeaningfulRow,
-  isBlockedByAntiBot,isConfirmedEmpty,isTransientNetworkFailure,isIntermittentChallenge,failureStatus,parishRelocationCandidate,daysBetween,classifySourceOutcome,zckConfirmsNoFunerals,
+  isBlockedByAntiBot,isConfirmedEmpty,isTransientNetworkFailure,deservesSecondPass,isIntermittentChallenge,failureStatus,parishRelocationCandidate,daysBetween,classifySourceOutcome,zckConfirmsNoFunerals,
   fetchDetailRows,DETAIL_FETCH_BUDGET_MS,
   parseRssItems,parseKarawanFeedXml,zckCsrfToken,addDaysIso,
   parseZckLokalizator,parseZckGraveyards,zckLocatorRows,ZCK_LOCATOR_BASELINE,ZCK_WATCHED_GRAVES,
-  parseLooseDate,extractDeathNames,findDeathListNames,extractIntentions,cleanIntentionText,applyFirstSeen,
+  parseLooseDate,parseAnnouncementDate,extractDeathNames,findDeathListNames,extractIntentions,cleanIntentionText,applyFirstSeen,
   PARISH_PROFILES,parseParishSource,parishRowsFromDocument,
   parseEparafiaIntencjePogrzebowe,parseEparafiaIntencjePogrzeboweHtml,
   parseEparafiaEwidencjaGrobow,parseEwidencjaGrobowJson,ewidencjaDataUrlsFromPage,isAllowedEwidencjaUrl,ewidencjaDataUrl,
