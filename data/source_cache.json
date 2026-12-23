@@ -2,6 +2,12 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Elzbieta--Wrona-E07J02G0YR8Q": {
+          "place": "NABOŻEŃSTWO ŻAŁOBNE odprawione zostanie w środę 30 grudnia 2026 r. o godz. 12:00 w Kościele Św. Marcina w Krakowie na ul. Grodzkiej 56. Po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, na Cm. Wola Duchacka o godz. 14:00 od Bramy, o czym zawiadamia pogrążona w smutku RODZINA",
+          "address": "Wspólna 1 Kraków",
+          "time": "12:00",
+          "date": "2026-12-30"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Helena-Spiewla-VGBOSYQEY0G3": {
           "place": "Cmentarz Batowice (Kaplica Powstańców)",
           "address": "Powstańców 48 Kraków",
@@ -19,6 +25,18 @@
           "address": "Rakowicka 26 Kraków",
           "time": "13:00",
           "date": "2026-12-28"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zbigniew-Moskala-U4CKXVGKVNKW": {
+          "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie w poniedziałek 28 grudnia 2026 r. o godz. 11:40 w Kaplicy na Cmentarzu Rakowickim. Po czy nastąpi odprowadzenie Zmarłego na miejsce spoczynku",
+          "address": "Rakowicka 26 Kraków",
+          "time": "11:40",
+          "date": "2026-12-28"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Maria-Szoltysek-C1A84YQPSQTO": {
+          "place": "MSZAŚW. ŻAŁOBNA odprawiona zostanie w czwartek 24 grudnia 2026 r. o godz. 9:30 w Kościele Narodzenia NMP w Jodłowniku, po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, o czym zawiadamia pogrążona w smutku Rodzina",
+          "address": "Jodłownik Jodłownik",
+          "time": "09:30",
+          "date": "2026-12-24"
         },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Wieslaw-Manczak-IB1YPX3C52MN": {
           "place": "MASZA ŚWIĘTA ŻAŁOBNA odprawiona zostanie we wtorek 22 grudnia 2026 r. o godz. 11:00 w Kaplicy na Cmentarzu Podgórskim.",
@@ -404,10 +422,10 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2553.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2554.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Fri, 18 Dec 2026 08:08:48 GMT",
-      "total_records": 10399,
+      "last_modified": "Wed, 23 Dec 2026 14:27:54 GMT",
+      "total_records": 10402,
       "records": [
         {
           "IdGrobu": "14/124",
@@ -493,8 +511,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-18",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2549.txt"
+      "discovered_at": "2026-12-23",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2553.txt"
     }
   }
 }
