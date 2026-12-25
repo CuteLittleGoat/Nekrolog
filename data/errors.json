@@ -1,5 +1,12 @@
 {
-  "generated_at": "2026-12-24T23:24:47.023Z",
-  "errors": [],
+  "generated_at": "2026-12-25T14:38:16.222Z",
+  "errors": [
+    {
+      "source_id": "plaszow_intencje",
+      "source_name": "Parafia NSPJ (Płaszów) – Intencje mszalne",
+      "url": "https://www.krakow.sercanie.pl/parafia/intencje-mszy-sw",
+      "error": "HTTP 403 (prób: 1)"
+    }
+  ],
   "warnings": []
 }
