@@ -1,34 +1,5 @@
 {
-  "generated_at": "2026-12-25T23:33:13.725Z",
+  "generated_at": "2026-12-26T14:02:16.755Z",
   "errors": [],
-  "warnings": [
-    {
-      "source_id": "zck_funerals",
-      "source_name": "ZCK Kraków – Porządek pogrzebów",
-      "url": "https://www.zck-krakow.pl/funerals",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    },
-    {
-      "source_id": "podwawelskie_nekrologi",
-      "source_name": "Podwawelskie – Nekrologi",
-      "url": "https://www.podwawelskie.pl/aktualnosci/nekrologi.html",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    },
-    {
-      "source_id": "zck_lokalizator",
-      "source_name": "ZCK Kraków – Lokalizator grobów",
-      "url": "https://www.zck-krakow.pl/locator",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    },
-    {
-      "source_id": "podwawelskie_intencje",
-      "source_name": "Parafia MB Fatimskiej (Os. Podwawelskie) – Intencje tygodnia",
-      "url": "https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    }
-  ]
+  "warnings": []
 }
