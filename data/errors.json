@@ -1,27 +1,5 @@
 {
-  "generated_at": "2026-12-26T22:47:34.119Z",
+  "generated_at": "2026-12-27T14:20:40.756Z",
   "errors": [],
-  "warnings": [
-    {
-      "source_id": "gabriel_nekrologi",
-      "source_name": "Gabriel24 – Nekrologi",
-      "url": "https://www.gabriel24.pl/nekrologi/",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    },
-    {
-      "source_id": "lourdes_ogloszenia",
-      "source_name": "Parafia NMP z Lourdes – Ogłoszenia",
-      "url": "https://misjonarska.pl/category/ogoszenia/",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    },
-    {
-      "source_id": "skotniki_intencje",
-      "source_name": "Parafia MB Różańcowej (Skotniki) – Intencje mszalne",
-      "url": "http://parafiaskotniki.pl/category/intencje-mszy-sw/",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    }
-  ]
+  "warnings": []
 }
