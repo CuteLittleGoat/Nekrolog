@@ -2,6 +2,18 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Maria--Stachowicz-IHYD56U8KJ3W": {
+          "place": "MSZA ŚW. ŻAŁOBNA odbędzie się w środę 30 grudnia 2026 r. o godz. 14:00 na Cmentarzu Prądnik Biały przy ul. Żwirowej w Krakowie, po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, o czym zawiadamiają pogrążeni w smutku SIOSTRA I SIOSTRZEŃCY Z RODZINAMI",
+          "address": "Piaszczysta Kraków",
+          "time": "14:00",
+          "date": "2026-12-30"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Zbigniew-Konsor-Q2OL4HLPD9IA": {
+          "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie w dniu 30 grudnia 2026 r. o godz. 13:00 w Kaplicy na Cmentarzu w Borku Fałęckim przy ul. Zawiłej , po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku, o czym zawiadamia pogrążona w smutku RODZINA",
+          "address": "Zawiła 13 Kraków",
+          "time": "13:00",
+          "date": "2026-12-30"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Elzbieta--Wrona-E07J02G0YR8Q": {
           "place": "NABOŻEŃSTWO ŻAŁOBNE odprawione zostanie w środę 30 grudnia 2026 r. o godz. 12:00 w Kościele Św. Marcina w Krakowie na ul. Grodzkiej 56. Po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, na Cm. Wola Duchacka o godz. 14:00 od Bramy, o czym zawiadamia pogrążona w smutku RODZINA",
           "address": "Wspólna 1 Kraków",
@@ -168,7 +180,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-27T14:20:39.698Z",
+    "fetched_at": "2026-12-28T17:37:58.588Z",
     "result": {
       "rows": [
         {
@@ -392,10 +404,10 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2554.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2556.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Wed, 23 Dec 2026 14:27:54 GMT",
-      "total_records": 10402,
+      "last_modified": "Mon, 28 Dec 2026 14:03:01 GMT",
+      "total_records": 10404,
       "records": [
         {
           "IdGrobu": "14/124",
@@ -481,8 +493,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-23",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2553.txt"
+      "discovered_at": "2026-12-28",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2554.txt"
     }
   }
 }
