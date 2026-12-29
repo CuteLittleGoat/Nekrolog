@@ -2,6 +2,30 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Andrzej-Mirocha-59LQNRA6T13M": {
+          "place": "Kaplica Cmentarz Rakowicki",
+          "address": "Rakowicka 26 Kraków",
+          "time": "14:20",
+          "date": "2027-01-04"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Stanislaw-Kuchta-3KZ373VPG0OG": {
+          "place": "Cmentarz Batowice (Kaplica Powstańców)",
+          "address": "Powstańców 48 Kraków",
+          "time": "11:00",
+          "date": "2027-01-04"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Aleksander-Szczurek-9AXS45O61TUU": {
+          "place": "Cmentarz Batowice (Kaplica Powstańców)",
+          "address": "Powstańców 48 Kraków",
+          "time": "14:20",
+          "date": "2026-12-31"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Mieczyslawa--Rys-AD0VVB346DNI": {
+          "place": "Cmentarz Batowice (Kaplica Powstańców)",
+          "address": "Powstańców 48 Kraków",
+          "time": "13:40",
+          "date": "2026-12-31"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Maria--Stachowicz-IHYD56U8KJ3W": {
           "place": "MSZA ŚW. ŻAŁOBNA odbędzie się w środę 30 grudnia 2026 r. o godz. 14:00 na Cmentarzu Prądnik Biały przy ul. Żwirowej w Krakowie, po czym nastąpi odprowadzenie Zmarłej na miejsce spoczynku, o czym zawiadamiają pogrążeni w smutku SIOSTRA I SIOSTRZEŃCY Z RODZINAMI",
           "address": "Piaszczysta Kraków",
@@ -180,7 +204,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-28T17:37:58.588Z",
+    "fetched_at": "2026-12-29T15:42:18.142Z",
     "result": {
       "rows": [
         {
