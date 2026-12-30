@@ -2,10 +2,22 @@
   "puk_pozegnalismy": {
     "state": {
       "details": {
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Stanislaw-Jurczak-AIL7RR988YC2": {
+          "place": "Cmentarz Batowice (Kaplica Powstańców)",
+          "address": "Powstańców 48 Kraków",
+          "time": "12:20",
+          "date": "2027-01-11"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Andrzej-Mirocha-59LQNRA6T13M": {
           "place": "Kaplica Cmentarz Rakowicki",
           "address": "Rakowicka 26 Kraków",
           "time": "14:20",
+          "date": "2027-01-04"
+        },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Jan-Kocon-B5SSRBQFWR71": {
+          "place": "Cmentarz Batowice (Kaplica Powstańców)",
+          "address": "Powstańców 48 Kraków",
+          "time": "13:40",
           "date": "2027-01-04"
         },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Stanislaw-Kuchta-3KZ373VPG0OG": {
@@ -204,7 +216,7 @@
     }
   },
   "zck_lokalizator": {
-    "fetched_at": "2026-12-29T15:42:18.142Z",
+    "fetched_at": "2026-12-30T14:58:03.065Z",
     "result": {
       "rows": [
         {
@@ -428,10 +440,10 @@
   },
   "borek_ewidencja_grobow": {
     "state": {
-      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2556.txt",
+      "data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2557.txt",
       "configured_data_url": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2507.txt",
-      "last_modified": "Mon, 28 Dec 2026 14:03:01 GMT",
-      "total_records": 10404,
+      "last_modified": "Wed, 30 Dec 2026 13:55:35 GMT",
+      "total_records": 10406,
       "records": [
         {
           "IdGrobu": "14/124",
@@ -517,8 +529,8 @@
         "Cmentarz parafialny Borek Fałęcki, kwatera 30, grób 106|wojciech gawin|2017": "baseline",
         "Cmentarz parafialny Borek Fałęcki, kwatera 4, grób 22|eugeniusz gawin|2019": "baseline"
       },
-      "discovered_at": "2026-12-28",
-      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2554.txt"
+      "discovered_at": "2026-12-30",
+      "discovered_from": "https://zwycieska.eparafia.pl/clients/_krakow_mbzwyciezkiej/_upload/strona_3955/pio_2556.txt"
     }
   }
 }
