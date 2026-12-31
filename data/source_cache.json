@@ -8,6 +8,12 @@
           "time": "12:20",
           "date": "2027-01-11"
         },
+        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Andrzej--Mihal-PM2QEFJS52VI": {
+          "place": "Sala Pożegnań PUK przy ul Rakowicka 35A, po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku",
+          "address": "Rakowicka 35a Kraków",
+          "time": "10:00",
+          "date": "2027-01-05"
+        },
         "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Andrzej-Mirocha-59LQNRA6T13M": {
           "place": "Kaplica Cmentarz Rakowicki",
           "address": "Rakowicka 26 Kraków",
@@ -330,6 +336,9 @@
   "borek_intencje_pogrzebowe": {
     "state": {
       "first_seen": {
+        "ewa tomasik": "2026-12-31",
+        "zbigniew chmio ek": "2026-12-31",
+        "alicja mielniczuk": "2026-12-31",
         "andrzej kuflik": "2026-12-18",
         "zenon milc": "2026-12-16",
         "stefania pasek": "2026-12-12",
