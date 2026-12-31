@@ -1,20 +1,5 @@
 {
-  "generated_at": "2026-12-31T00:26:56.805Z",
-  "errors": [
-    {
-      "source_id": "dabie_odeszli",
-      "source_name": "Parafia św. Stanisława BM (Dąbie) – Odeszli do Pana",
-      "url": "https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana",
-      "error": "HTTP 404 (prób: 1)"
-    }
-  ],
-  "warnings": [
-    {
-      "source_id": "podwawelskie_intencje",
-      "source_name": "Parafia MB Fatimskiej (Os. Podwawelskie) – Intencje tygodnia",
-      "url": "https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html",
-      "fail_streak": 1,
-      "error": "fetch: The operation was aborted. (prób: 3) — przejściowe niepowodzenie odczytu (1 z 2 przed eskalacją do błędu)"
-    }
-  ]
+  "generated_at": "2026-12-31T15:10:47.290Z",
+  "errors": [],
+  "warnings": []
 }
