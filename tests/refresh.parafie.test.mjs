@@ -6,9 +6,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {
-  mergeRequiredSources, parseParishSource, parseEparafiaIntencjePogrzebowe, parseEparafiaEwidencjaGrobow,
+  mergeRequiredSources, parseParishSource, parsePodwawelskieNekrologi, parseEparafiaIntencjePogrzebowe, parseEparafiaEwidencjaGrobow,
   parseLooseDate, extractDeathNames, cleanIntentionText, applyFirstSeen, PARISH_PROFILES,
-  classifySourceOutcome, deservesSecondPass, parseAnnouncementDate, parishRelocationCandidate, ewidencjaDataUrlsFromPage, isAllowedEwidencjaUrl
+  classifySourceOutcome, deservesSecondPass, isTransientNetworkFailure, isParochialisOutage, parseAnnouncementDate, parishRelocationCandidate, ewidencjaDataUrlsFromPage, isAllowedEwidencjaUrl
 } from '../scripts/nekrolog_core.mjs';
 
 const fixture = (name) => fs.readFile(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
@@ -544,7 +544,58 @@ test('Kliny Zacisze wyłączone — strony weryfikacji hostingu nie obchodzimy',
   }
 });
 
-test('drugie podejście: tylko brak odpowiedzi i 5xx, nigdy odmowa dostępu', () => {
+test('Dąbie wyłączone — hosting zawiesił konto domeny', async () => {
+  const config = JSON.parse(await fs.readFile(new URL('../config/sources.json', import.meta.url), 'utf8'));
+  const merged = Object.fromEntries(mergeRequiredSources(config.sources).map((s) => [s.id, s]));
+  assert.equal(SOURCES.dabie_odeszli.enabled, false);
+  assert.equal(merged.dabie_odeszli.enabled, false);
+});
+
+test('Podwawelskie: strona bez danych z Parochialis to awaria przejściowa, nie pusta lista', async () => {
+  // Realne odpowiedzi z 2026-12-31: HTTP 200, pełne menu, w miejscu treści ostrzeżenie PHP wtyczki.
+  const cases = [
+    ['podwawelskie_nekrologi', 'podwawelskie_nekrologi_awaria_2026-12-31.html', (s, o) => parsePodwawelskieNekrologi(s, o)],
+    ['podwawelskie_ogloszenia', 'podwawelskie_ogloszenia_awaria_2026-12-31.html', (s, o) => parseParishSource(s, o)],
+    ['podwawelskie_intencje', 'podwawelskie_intencje_awaria_2026-12-31.html', (s, o) => parseParishSource(s, o)]
+  ];
+  for (const [id, file, run] of cases) {
+    const source = SOURCES[id];
+    const { fetcher } = fetcherFor({ [source.list_url]: file });
+    const out = await run(source, { fetcher, referenceIso: '2026-12-31', state: { zachowany: true } });
+    assert.deepEqual(out.rows, [], id);
+    assert.match(out.error, /Parochialis/, id);
+    assert.deepEqual(out.diagnostics, { http_status: 200, parser_status: 'upstream_error' }, id);
+    assert.equal(out.state, undefined, id);
+    assert.equal(isTransientNetworkFailure(out), true, id);
+    assert.equal(deservesSecondPass(out), true, id);
+    // Pierwszy taki przebieg to ostrzeżenie, seria — błąd wymagający decyzji.
+    const kind = (fail_streak) => classifySourceOutcome({ source, parsed: out, health: { fail_streak } }).kind;
+    assert.deepEqual([kind(1), kind(2)], ['warning', 'error'], id);
+  }
+});
+
+test('Podwawelskie: zwykłe strony parafii nie są brane za awarię Parochialis', async () => {
+  for (const file of ['podwawelskie_list_2026-08-18.html', 'podwawelskie_ogloszenia_2026-10-27.html', 'podwawelskie_intencje_2026-10-27.html']) {
+    assert.equal(isParochialisOutage(await fixture(file)), false, file);
+  }
+  // Strona bez wpisów i bez ostrzeżenia wtyczki nadal liczy się jako pusta (alarm po 3 przebiegach).
+  const page = async () => ({ ok: true, status: 200, text: '<html><body><h1>Nekrologi</h1></body></html>' });
+  assert.equal((await parsePodwawelskieNekrologi(SOURCES.podwawelskie_nekrologi, { fetcher: page })).diagnostics.parser_status, 'empty');
+  assert.equal((await parseParishSource(SOURCES.podwawelskie_intencje, { fetcher: page, referenceIso: REF })).diagnostics.parser_status, 'empty');
+});
+
+test('Podwawelskie: dłuższy limit czasu trafia do pobierania strony', async () => {
+  const limits = [];
+  const fetcher = async (url, timeoutMs) => { limits.push(timeoutMs); return { ok: true, status: 200, text: '<html></html>' }; };
+  await parseParishSource(SOURCES.podwawelskie_intencje, { fetcher, referenceIso: REF });
+  await parseParishSource(SOURCES.podwawelskie_ogloszenia, { fetcher, referenceIso: REF });
+  await parsePodwawelskieNekrologi(SOURCES.podwawelskie_nekrologi, { fetcher });
+  // Źródło bez timeout_ms korzysta z domyślnego limitu fetchText.
+  await parseParishSource(SOURCES.jozef_ogloszenia, { fetcher, referenceIso: REF });
+  assert.deepEqual(limits, [40000, 30000, 30000, undefined]);
+});
+
+test('drugie podejście: brak odpowiedzi, 5xx i awaria zaplecza strony, nigdy odmowa dostępu', () => {
   const failed = (http_status, parser_status = 'http_error', extra = {}) => ({ rows: [], error: 'x', diagnostics: { http_status, parser_status, ...extra } });
   assert.equal(deservesSecondPass(failed(0)), true);
   assert.equal(deservesSecondPass(failed(500)), true);

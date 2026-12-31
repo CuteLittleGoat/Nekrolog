@@ -47,7 +47,11 @@ const REQUIRED_SOURCES = [
   // Konsekwencja: kategoria `intention` nie ma dostawcy i sekcja "potrzeby" jest pusta.
   // Definicja i flaga tolerancji zostają, żeby ponowne włączenie było zmianą jednego pola.
   { id:"debniki_intencje", name:"Parafia Dębniki – Intencje mszalne", type:"debniki_intencje", url:"https://debniki.sdb.org.pl/intencje", enabled:false, distance_km:2.5, list_url:"https://debniki.sdb.org.pl/intencje", external_block_tolerated:true, ...DEFAULT_FLAGS },
-  { id:"podwawelskie_nekrologi", name:"Podwawelskie – Nekrologi", type:"podwawelskie_nekrologi", url:"https://www.podwawelskie.pl/aktualnosci/nekrologi.html", enabled:true, distance_km:2.5, list_url:"https://www.podwawelskie.pl/aktualnosci/nekrologi.html", requires_detail_fetch:true, max_detail_pages:50, requires_ocr:false, requires_pdf:false },
+  // timeout_ms (wszystkie trzy źródła Podwawelskiego): przy awarii wtyczki Parochialis strony
+  // odpowiadają po 17–19 s, a intencje po 32–34 s (2026-12-31). Przy domyślnych 20 s widać było
+  // tylko przerwane połączenie, bez przyczyny. Większy limit wydłuża najgorszy przypadek
+  // przebiegu (3 próby na źródło), więc nie podnosimy go ponad potrzebę.
+  { id:"podwawelskie_nekrologi", name:"Podwawelskie – Nekrologi", type:"podwawelskie_nekrologi", url:"https://www.podwawelskie.pl/aktualnosci/nekrologi.html", enabled:true, distance_km:2.5, list_url:"https://www.podwawelskie.pl/aktualnosci/nekrologi.html", timeout_ms:30000, requires_detail_fetch:true, max_detail_pages:50, requires_ocr:false, requires_pdf:false },
   // Od 2026-10-02 parafia działa pod jadwiga.eparafia.pl. Stary host swietajadwiga.diecezja.pl
   // przedstawia certyfikat nowej domeny (ERR_TLS_CERT_ALTNAME_INVALID), a po HTTP przekierowuje
   // z powrotem na siebie po HTTPS — nie ma ścieżki, która by do treści doprowadziła.
@@ -57,14 +61,17 @@ const REQUIRED_SOURCES = [
   // ── Parafie do 5 km od ul. Kapelanka ──
   // Listy zmarłych z ogłoszeń parafialnych. Ogłoszenie nie podaje daty zgonu, więc rekord
   // ma tylko datę ogłoszenia (date_reported). Sposób czytania strony: PARISH_PROFILES.
-  { id:"podwawelskie_ogloszenia", name:"Parafia MB Fatimskiej (Os. Podwawelskie) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://www.podwawelskie.pl/aktualnosci/ogloszenia-duszpasterskie-1.html", enabled:true, distance_km:0.4, list_url:"https://www.podwawelskie.pl/aktualnosci/ogloszenia-duszpasterskie-1.html", ...DEFAULT_FLAGS },
+  { id:"podwawelskie_ogloszenia", name:"Parafia MB Fatimskiej (Os. Podwawelskie) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://www.podwawelskie.pl/aktualnosci/ogloszenia-duszpasterskie-1.html", enabled:true, distance_km:0.4, list_url:"https://www.podwawelskie.pl/aktualnosci/ogloszenia-duszpasterskie-1.html", timeout_ms:30000, ...DEFAULT_FLAGS },
   { id:"jozef_ogloszenia", name:"Parafia św. Józefa (Podgórze) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://jozef.diecezja.pl/ogloszenia-parafialne/", enabled:true, distance_km:1.8, list_url:"https://jozef.diecezja.pl/ogloszenia-parafialne/", ...DEFAULT_FLAGS },
   { id:"wola_duchacka_ogloszenia", name:"Parafia Zmartwychwstania Pańskiego (Wola Duchacka) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://wola1.xcr.pl/ogloszenia.html", enabled:true, distance_km:3.3, list_url:"https://wola1.xcr.pl/ogloszenia.html", ...DEFAULT_FLAGS },
   { id:"lourdes_ogloszenia", name:"Parafia NMP z Lourdes – Ogłoszenia", type:"parafia_ogloszenia", url:"https://misjonarska.pl/category/ogoszenia/", enabled:true, distance_km:3.7, list_url:"https://misjonarska.pl/category/ogoszenia/", feed_url:"https://misjonarska.pl/category/ogoszenia/feed/", ...DEFAULT_FLAGS },
   // Bieżące ogłoszenia mają co tydzień nowy adres; parser bierze najnowsze linki ze strony głównej.
   { id:"borek_ogloszenia", name:"Parafia MB Zwycięskiej (Borek Fałęcki) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://zwycieska.eparafia.pl/", enabled:true, distance_km:4.6, list_url:"https://zwycieska.eparafia.pl/", ...DEFAULT_FLAGS },
   { id:"kliny_borkowskie_ogloszenia", name:"Parafia św. Jadwigi Królowej (Kliny Borkowskie) – Ogłoszenia i intencje", type:"parafia_ogloszenia", url:"https://kliny.katolicki.eu/index.php/aktualnosci/ogloszenia-i-intencje.html", enabled:true, distance_km:4.6, list_url:"https://kliny.katolicki.eu/index.php/aktualnosci/ogloszenia-i-intencje.html", ...DEFAULT_FLAGS },
-  { id:"dabie_odeszli", name:"Parafia św. Stanisława BM (Dąbie) – Odeszli do Pana", type:"parafia_ogloszenia", url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", enabled:true, distance_km:4.8, list_url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", ...DEFAULT_FLAGS },
+  // Wyłączone 2026-12-31: hosting zawiesił konto domeny dabiekrakow.pl — strona główna zwraca
+  // „This account has been suspended”, a wszystkie podstrony HTTP 404. W kodzie nie ma czego
+  // naprawić. Powrót po odwieszeniu domeny: enabled:true tu i w config/sources.json.
+  { id:"dabie_odeszli", name:"Parafia św. Stanisława BM (Dąbie) – Odeszli do Pana", type:"parafia_ogloszenia", url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", enabled:false, distance_km:4.8, list_url:"https://www.parafia.dabiekrakow.pl/biezace/odeszli-do-pana", ...DEFAULT_FLAGS },
   // Wpis z ogłoszeniami bywa zakładany od nowa (2026-11-15: /2026/03/… → /2026/11/…);
   // przy 404 parser odczytuje nowy adres z menu strony (PARISH_PROFILES.relocate).
   // Oba źródła parafii wyłączone 2026-12-22: hosting coraz częściej odpowiada robotowi stroną
@@ -73,7 +80,7 @@ const REQUIRED_SOURCES = [
   { id:"zacisze_ogloszenia", name:"Parafia św. Rafała Kalinowskiego (Kliny Zacisze) – Ogłoszenia", type:"parafia_ogloszenia", url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", enabled:false, distance_km:4.8, list_url:"https://www.kalinowski.malopolska.pl/2026/11/ogloszenia-parafialne/", ...DEFAULT_FLAGS },
   // Intencje mszalne za zmarłych — kategoria „potrzeby”. MB Saletyńskiej (1,4 km) nie ma
   // na liście: runnery GitHub Actions dostają tam Cloudflare Managed Challenge (sonda 2026-10-27).
-  { id:"podwawelskie_intencje", name:"Parafia MB Fatimskiej (Os. Podwawelskie) – Intencje tygodnia", type:"parafia_intencje", url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", enabled:true, distance_km:0.4, list_url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", ...DEFAULT_FLAGS },
+  { id:"podwawelskie_intencje", name:"Parafia MB Fatimskiej (Os. Podwawelskie) – Intencje tygodnia", type:"parafia_intencje", url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", enabled:true, distance_km:0.4, list_url:"https://www.podwawelskie.pl/aktualnosci/intencje-mszalne-1.html", timeout_ms:40000, ...DEFAULT_FLAGS },
   { id:"kinga_intencje", name:"Parafia św. Kingi – Intencje mszalne", type:"parafia_intencje", url:"https://kinga.diecezja.krakow.pl/ogloszenia/", enabled:true, distance_km:3.4, list_url:"https://kinga.diecezja.krakow.pl/ogloszenia/", ...DEFAULT_FLAGS },
   { id:"plaszow_intencje", name:"Parafia NSPJ (Płaszów) – Intencje mszalne", type:"parafia_intencje", url:"https://www.krakow.sercanie.pl/parafia/intencje-mszy-sw", enabled:true, distance_km:4.2, list_url:"https://www.krakow.sercanie.pl/parafia/intencje-mszy-sw", ...DEFAULT_FLAGS },
   { id:"bronowickie_intencje", name:"Parafia św. Wojciecha (Os. Bronowickie) – Intencje mszalne", type:"parafia_intencje", url:"https://swwojciech.com/category/intencje-mszalne/", enabled:true, distance_km:4.5, list_url:"https://swwojciech.com/category/intencje-mszalne/", feed_url:"https://swwojciech.com/category/intencje-mszalne/feed/", ...DEFAULT_FLAGS },
@@ -106,6 +113,17 @@ const clean = (s)=>String(s??"").replace(/\s+/g," ").trim();
 const failureStatus=(r)=>(r?.status===403||r?.challenge===true)?'blocked':'http_error';
 // Diagnostyka nieudanego odczytu; znacznik challenge odróżnia stronę weryfikacji od 403.
 const failureDiagnostics=(r)=>({http_status:r?.status??0,parser_status:failureStatus(r),...(r?.challenge?{challenge:true}:{})});
+// Ogłoszenia, intencje i nekrologi strony parafii (Podwawelskie) wstawia wtyczka Parochialis.
+// Gdy nie dostanie danych, serwis i tak zwraca HTTP 200 z pełnym menu, a w miejscu treści
+// zostaje ostrzeżenie PHP. To awaria po stronie źródła (2026-12-17 trwała jeden przebieg,
+// ponownie 2026-12-31), a nie pusta lista ani zmiana struktury strony.
+const PAROCHIALIS_OUTAGE=/Invalid argument supplied for foreach\(\) in <b>[^<]*\/plugin\/parochialis\//i;
+const isParochialisOutage=(html)=>PAROCHIALIS_OUTAGE.test(String(html??''));
+const upstreamOutageResult=(status)=>({
+  rows:[],
+  error:'strona parafii działa, ale jej wtyczka Parochialis nie pobrała danych',
+  diagnostics:{http_status:status,parser_status:'upstream_error'}
+});
 const isSafeUrl=(u)=>!!u&&!UNSAFE_URL_SCHEME.test(String(u).trim());
 const absoluteUrl=(href,base)=>{try{const u=new URL(href,base).toString(); return isSafeUrl(u)?u:null;}catch{return isSafeUrl(href)?(href||base):null;}};
 const nowISO=()=>new Date().toISOString();
@@ -778,17 +796,18 @@ function parsePodwawelskieRowsFromListHtml(text, source, pageUrl){
   });
   return rows;
 }
-async function parsePodwawelskieNekrologi(source){
-  const r=await fetchText(source.list_url||source.url);
+async function parsePodwawelskieNekrologi(source,{fetcher=fetchText}={}){
+  const r=await fetcher(source.list_url||source.url,source.timeout_ms);
   if(!r.ok) return {rows:[],error:r.error||`HTTP ${r.status}`, diagnostics:failureDiagnostics(r)};
   const pages=uniq([source.list_url||source.url,...parsePodwawelskieNekrologiHtml(r.text,source).map(l=>l.url)],u=>u).slice(0,source.max_detail_pages||50);
   const rows=[];
   for(const pageUrl of pages){
-    const pr=pageUrl===(source.list_url||source.url) ? r : await fetchText(pageUrl);
+    const pr=pageUrl===(source.list_url||source.url) ? r : await fetcher(pageUrl,source.timeout_ms);
     if(!pr.ok) continue;
     rows.push(...parsePodwawelskieRowsFromListHtml(pr.text,source,pageUrl));
   }
   const deduped=uniq(rows,r=>`${r.source_id}|${r.name}|${r.date_death||''}`);
+  if(!deduped.length&&isParochialisOutage(r.text)) return upstreamOutageResult(r.status);
   return {rows:deduped,error:null,diagnostics:{http_status:r.status,candidate_pages:pages.length,accepted_rows:deduped.length,parser_status:deduped.length?'ok':'empty'}};
 }
 
@@ -1157,7 +1176,7 @@ async function fetchParishDocuments(source,profile,fetcher,state=null){
     const esc=(s)=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
     return {docs:items.map(i=>({url:i.link||listUrl,html:`<html><body><h1>${esc(i.title)}</h1>${i.html}</body></html>`,date:parseLooseDate(i.title)||pub(i.pubDate)})),status:r.status,error:null};
   }
-  const r=await fetcher(listUrl);
+  const r=await fetcher(listUrl,source.timeout_ms);
   if(!r.ok&&r.status===404&&profile.relocate){
     const next=parishRelocationCandidate(r.text,source,profile,listUrl);
     if(!next) return {docs:[],status:r.status,error:`${r.error||`HTTP ${r.status}`} — w menu strony nie znaleziono nowego adresu ogłoszeń`};
@@ -1265,6 +1284,7 @@ async function parseParishSource(source,{fetcher=fetchText,state=null,referenceI
   deaths=uniq(deaths,r=>`${personKey(r.name)}|${r.date_reported||''}`);
   intentions=uniq(intentions,r=>`${r.date_intention}|${r.time_intention||''}|${r.name}`);
   const result={rows:[...deaths,...intentions]};
+  if(!result.rows.length&&fetched.docs.some(d=>isParochialisOutage(d.html))) return upstreamOutageResult(fetched.status);
   // Pusta lista przy liście bez dat to raczej chwilowo okrojona strona niż wyczyszczony
   // spis zmarłych — stan zostaje, inaczej kolejny przebieg uznałby całą listę za nową.
   let nextState=state??undefined;
@@ -1574,21 +1594,26 @@ const isConfirmedEmpty=(parsed)=>parsed?.diagnostics?.parser_status==='empty_con
 // hosting włącza ją okresowo (Kliny Zacisze, 2026-11-27…29), a w kolejnym przebiegu strona
 // odpowiada normalnie. Pierwsza taka odpowiedź to ostrzeżenie, seria — błąd. Wyzwania nie
 // obchodzimy i nie ponawiamy; 403 (trwała odmowa) do tej kategorii nie należy.
+//
+// upstream_error: strona źródła odpowiada, ale sama nie dostała danych ze swojego zaplecza
+// (isParochialisOutage). Również mija bez zmian w kodzie, więc podlega tej samej regule.
 const isIntermittentChallenge=(parsed)=>parsed?.diagnostics?.parser_status==='blocked'&&parsed?.diagnostics?.challenge===true;
 const isTransientNetworkFailure=(parsed)=>{
   const d=parsed?.diagnostics||{};
   if(d.parser_status==='timeout_budget') return true;
+  if(d.parser_status==='upstream_error') return true;
   if(isIntermittentChallenge(parsed)) return true;
   return d.parser_status==='http_error'&&Number(d.http_status||0)===0;
 };
 
-// Czy źródło odczytać ponownie na końcu przebiegu: brak odpowiedzi HTTP albo błąd po stronie
-// serwera (5xx). Ponowienia w fetchText mieszczą się w kilkunastu sekundach, a krótka awaria
-// hosta trwa zwykle dłużej. Odmowa dostępu (403, strona weryfikacji) i 429 są ostateczne —
-// nie ponawiamy ich.
+// Czy źródło odczytać ponownie na końcu przebiegu: brak odpowiedzi HTTP, błąd po stronie
+// serwera (5xx) albo awaria zaplecza strony (upstream_error). Ponowienia w fetchText mieszczą
+// się w kilkunastu sekundach, a krótka awaria hosta trwa zwykle dłużej. Odmowa dostępu (403,
+// strona weryfikacji) i 429 są ostateczne — nie ponawiamy ich.
 const deservesSecondPass=(parsed)=>{
   if(!parsed?.error||isBlockedByAntiBot(parsed)) return false;
   const d=parsed.diagnostics||{};
+  if(d.parser_status==='upstream_error') return true;
   return d.parser_status==='http_error'&&(Number(d.http_status||0)===0||Number(d.http_status)>=500);
 };
 
@@ -1698,7 +1723,7 @@ export {
   parseSwJadwigaPogrzebowe,parseSwJadwigaPogrzeboweHtml,parseGenericHtml,parseSource,
   buildMatchHaystack,rowMatchesPhrases,isIntentionLikeSource,isIntentionLikeRow,isEligibleDeathRow,
   mergeRequiredSources,mergeDuplicateRows,dedupeKeyForRow,resolveJobOutcome,buildFallbackSummaryForHelena,isMeaningfulRow,
-  isBlockedByAntiBot,isConfirmedEmpty,isTransientNetworkFailure,deservesSecondPass,isIntermittentChallenge,failureStatus,parishRelocationCandidate,daysBetween,classifySourceOutcome,zckConfirmsNoFunerals,
+  isBlockedByAntiBot,isConfirmedEmpty,isTransientNetworkFailure,deservesSecondPass,isIntermittentChallenge,isParochialisOutage,failureStatus,parishRelocationCandidate,daysBetween,classifySourceOutcome,zckConfirmsNoFunerals,
   fetchDetailRows,DETAIL_FETCH_BUDGET_MS,
   parseRssItems,parseKarawanFeedXml,zckCsrfToken,addDaysIso,
   parseZckLokalizator,parseZckGraveyards,zckLocatorRows,ZCK_LOCATOR_BASELINE,ZCK_WATCHED_GRAVES,
