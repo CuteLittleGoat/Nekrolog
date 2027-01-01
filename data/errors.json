@@ -1,5 +1,12 @@
 {
-  "generated_at": "2026-12-31T15:10:47.290Z",
-  "errors": [],
+  "generated_at": "2027-01-01T00:11:29.994Z",
+  "errors": [
+    {
+      "source_id": "podwawelskie_nekrologi",
+      "source_name": "Podwawelskie – Nekrologi",
+      "url": "https://www.podwawelskie.pl/aktualnosci/nekrologi.html",
+      "error": "Brak rekordów w 3 kolejnych przebiegach — prawdopodobna zmiana struktury strony"
+    }
+  ],
   "warnings": []
 }
