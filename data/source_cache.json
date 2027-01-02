@@ -193,24 +193,6 @@
           "address": "Zawiła Kraków",
           "time": "14:00",
           "date": "2026-12-07"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Kazimierz-Kucharski-BTIWJYRG9T68": {
-          "place": "Cmentarz Batowice (Kaplica Powstańców)",
-          "address": "Powstańców 48 Kraków",
-          "time": "12:20",
-          "date": "2026-12-07"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Irena-Borkowska-WKNEWQF3X3TI": {
-          "place": "Cmentarz Batowice (Kaplica Reduta)",
-          "address": "Powstańców 48 Kraków",
-          "time": "11:40",
-          "date": "2026-12-07"
-        },
-        "https://nekrolog.eklepsydra.pl/powiadomienie/PUK-Krakow/Ryszard-Florczyk-M9LCPRZHVD61": {
-          "place": "MSZA ŚW. ŻAŁOBNA odprawiona zostanie dnia 4 grudnia 2026 r. o godz. 13:00 w Kaplicy na Cmentarzu w Borku Fałęckim przy ul. Zawiłej. po czym nastąpi odprowadzenie Zmarłego na miejsce spoczynku , o czym zawiadamia pogrążona w smutku RODZINA",
-          "address": "Zawiła Kraków",
-          "time": "13:00",
-          "date": "2026-12-04"
         }
       }
     }
@@ -249,6 +231,8 @@
   "borek_intencje_pogrzebowe": {
     "state": {
       "first_seen": {
+        "joanna szewczyk": "2027-01-02",
+        "zbigniew konsor": "2027-01-02",
         "ewa tomasik": "2026-12-31",
         "zbigniew chmio ek": "2026-12-31",
         "alicja mielniczuk": "2026-12-31",
